@@ -29,6 +29,12 @@ streaks, stars that unlock board themes, best scores, particles, haptics,
 sound you can mute, and progress saved in your browser. Phone-first, no
 install, no real money.
 
+Clear Level 12 to unlock **Endless Mode** (∞): round after round of growing
+goals, widening treat types, shrinking moves and creeping frost — frozen,
+golden, Sugar Bomb and Wild Star twists all in play — with your score piling
+up until the sugar runs out. Best endless score and furthest round are saved,
+and the game-over screen shares your run.
+
 Still glowing afterward? Step into
 [Afterglow](https://leonlink.net/lobby/), LeonLink's neon casino lobby —
 free Glow, no real money, all shine.

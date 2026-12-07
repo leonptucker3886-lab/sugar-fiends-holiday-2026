@@ -7,14 +7,14 @@
 <title>Sugar Fiends — Seasonal Holidays 2026</title>
 <meta name="description" content="Sugar Fiends: a free holiday link-3 puzzler. The slugs froze every light on Mount Boom — link the sweets, charge your fiends, and bring the season back before the New Year.">
 <meta property="og:title" content="Sugar Fiends — Seasonal Holidays 2026">
-<meta property="og:description" content="Link the sweets, charge your fiends, unfreeze Mount Boom. A free 12-level holiday puzzler from LeonLink.">
+<meta property="og:description" content="Link the sweets, charge your fiends, unfreeze Mount Boom. A free 12-level holiday puzzler with an Endless mode, from LeonLink.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sugar-fiends-holiday-2026.vercel.app/">
 <meta property="og:image" content="https://www.leonlink.net/img/cards/sugar-fiends.svg">
 <link rel="canonical" href="https://sugar-fiends-holiday-2026.vercel.app/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Sugar Fiends — Seasonal Holidays 2026">
-<meta name="twitter:description" content="Link the sweets, charge your fiends, unfreeze Mount Boom. A free 12-level holiday puzzler from LeonLink.">
+<meta name="twitter:description" content="Link the sweets, charge your fiends, unfreeze Mount Boom. A free 12-level holiday puzzler with an Endless mode, from LeonLink.">
 <meta name="twitter:image" content="https://www.leonlink.net/img/cards/sugar-fiends.svg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='58' r='34' fill='%23ffb020'/%3E%3Cpath d='M50 30 L26 30 L50 4 L74 30 Z' fill='%23ff3b5c'/%3E%3Ccircle cx='50' cy='5' r='6' fill='%23fff'/%3E%3Ccircle cx='39' cy='56' r='5' fill='%230a1730'/%3E%3Ccircle cx='61' cy='56' r='5' fill='%230a1730'/%3E%3Cpath d='M41 70q9 8 18 0' fill='none' stroke='%230a1730' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -469,6 +469,17 @@
     box-shadow:0 6px 0 #2a0e6e,0 14px 26px rgba(90,50,255,.35),inset 0 1px 0 rgba(255,255,255,.4);
   }
   .btn.daily:active{box-shadow:0 3px 0 #2a0e6e,0 8px 16px rgba(90,50,255,.3)}
+  .endless-wrap{margin-top:10px}
+  .btn.endless{
+    background:linear-gradient(180deg,#ffc247,#e07b00);color:#2a1700;
+    box-shadow:0 6px 0 #8a4d00,0 14px 26px rgba(255,176,32,.3),inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .btn.endless:active{box-shadow:0 3px 0 #8a4d00,0 8px 16px rgba(255,176,32,.25)}
+  .btn.endless.locked{
+    background:rgba(255,255,255,.05);color:#7d93b3;border:1px solid var(--line);
+    box-shadow:none;cursor:not-allowed;font-size:14px;
+  }
+  .btn.endless.shake{animation:lvlShake .35s ease}
   body.theme-aurora .board{box-shadow:inset 0 0 0 2px rgba(43,212,154,.55),inset 0 0 46px rgba(43,212,154,.3)}
   body.theme-aurora{background:radial-gradient(900px 520px at 10% -8%,rgba(43,212,154,.22),transparent 62%),radial-gradient(860px 500px at 92% -6%,rgba(255,95,191,.18),transparent 62%),linear-gradient(180deg,#04140f,#07231c 55%,#0a1a30)}
   body.theme-golden .board{box-shadow:inset 0 0 0 2px rgba(255,194,71,.65),inset 0 0 46px rgba(255,194,71,.3)}
@@ -524,6 +535,10 @@
 
     <div class="levels" id="levelGrid" aria-label="Choose a level"></div>
 
+    <div class="endless-wrap">
+      <button class="btn endless locked" id="btnEndless" aria-disabled="true">Endless Mode — clear Level 12 to unlock</button>
+    </div>
+
     <a class="afterglow" href="https://leonlink.net/lobby/">
       <b>Afterglow</b>
       <span>Still glowing? Step into LeonLink's neon casino lobby — free Glow, no real money, all shine.</span>
@@ -540,6 +555,7 @@
       <div class="row"><span class="num">4</span><p>Fill the frost meter, then hit <b>Winter Blast</b> and tap a tile to shatter a 3&times;3 patch.</p></div>
       <div class="row"><span class="num">5</span><p>Link <b>6+</b> to forge a <b>Sugar Bomb</b> (✹) that blows up its neighbours — link <b>9+</b> for a rainbow <b>Wild Star</b> that joins any link. Golden <b>+1</b> treats refund a move.</p></div>
       <div class="row"><span class="num">6</span><p><b>Frozen treats</b> (❄) cannot link. Clear a treat next to one to thaw it — or blast it. Chain goal links back-to-back to build a <b>Sugar Rush</b> multiplier.</p></div>
+      <div class="row"><span class="num">7</span><p>Clear <b>Level 12</b> to unlock <b>Endless Mode</b> (∞): round after round of growing goals and shrinking moves, score piling up until the sugar runs out. How far can the fiends get?</p></div>
     </div>
 
     <div class="skyline" aria-hidden="true">
@@ -648,7 +664,7 @@
   const OLD_SAVE_KEY = 'methfiends.holiday2026.v2'; // pre-rename saves migrate over
 
   /* ============================================================== save */
-  let save = { unlocked:0, stars:[], best:[], muted:false, theme:'', daily:{ date:'', best:0, streak:0, last:'' } };
+  let save = { unlocked:0, stars:[], best:[], muted:false, theme:'', daily:{ date:'', best:0, streak:0, last:'' }, endless:{ best:0, bestRound:0 } };
   function loadSave(){
     try{
       const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY);
@@ -659,6 +675,12 @@
         save.best = Array.isArray(p.best) ? p.best.slice(0, LEVELS.length) : [];
         save.muted = !!p.muted;
         save.theme = (p.theme === 'aurora' || p.theme === 'golden') ? p.theme : '';
+        if(p.endless && typeof p.endless === 'object'){
+          save.endless = {
+            best: Math.max(0, parseInt(p.endless.best, 10) || 0),
+            bestRound: Math.max(0, parseInt(p.endless.bestRound, 10) || 0)
+          };
+        }
         if(p.daily && typeof p.daily === 'object'){
           save.daily = {
             date: String(p.daily.date || ''),
@@ -867,10 +889,11 @@
   let path = [], marked = [];
   let level = 0, moves = 0, levelMoves = 0, goals = [], charge = 0;
   let score = 0, streak = 0, session = 0, hintTimer = null;
-  let mode = 'level';            // 'level' | 'daily'
+  let mode = 'level';            // 'level' | 'daily' | 'endless'
   let pathType = null;           // type of current drag (wilds adopt it)
   let dailyRng = null;           // seeded RNG during daily board build
-  let levelFrozen = 0, levelGolden = 0;
+  let levelFrozen = 0, levelGolden = 0, levelBombs = 0, levelWilds = 0;
+  let endlessRound = 1, endlessPrevBest = 0, endlessPrevRound = 0, endlessNote = '';
   let bannerTimer = null;
 
   const delay = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
@@ -996,6 +1019,15 @@
     }
     for(let i = 0; i < levelGolden && twistIdx < twistCells.length; i++, twistIdx++){
       twistCells[twistIdx].special = 'golden';
+      paintTile(twistCells[twistIdx]);
+    }
+    for(let i = 0; i < levelBombs && twistIdx < twistCells.length; i++, twistIdx++){
+      twistCells[twistIdx].special = 'bomb';
+      paintTile(twistCells[twistIdx]);
+    }
+    for(let i = 0; i < levelWilds && twistIdx < twistCells.length; i++, twistIdx++){
+      twistCells[twistIdx].type = -1;
+      twistCells[twistIdx].special = null;
       paintTile(twistCells[twistIdx]);
     }
     dailyRng = null; // only the opening board is seeded; refills stay lively
@@ -1568,6 +1600,10 @@
       lvLabelEl.textContent = 'Daily';
       lvEl.textContent = 'Challenge';
       lvTotalEl.textContent = '';
+    } else if(mode === 'endless'){
+      lvLabelEl.textContent = 'Endless';
+      lvEl.textContent = 'Round ' + endlessRound;
+      lvTotalEl.textContent = '';
     } else {
       lvLabelEl.textContent = 'Level';
       lvEl.textContent = String(level + 1);
@@ -1611,6 +1647,7 @@
   }
 
   function winLevel(){
+    if(mode === 'endless'){ nextEndlessRound(); return; }
     playing = false;
     clearPath();
     armed = false;
@@ -1647,6 +1684,7 @@
     }
 
     const isLast = level === LEVELS.length - 1;
+    const wasFinished = (save.stars[LEVELS.length - 1] || 0) > 0;
     const ratio = levelMoves ? moves / levelMoves : 0;
     const stars = ratio >= 0.4 ? 3 : ratio >= 0.15 ? 2 : 1;
 
@@ -1667,11 +1705,15 @@
       mBody.innerHTML = '<p>Mount Boom is glowing again. Every slug has fled, every treat is linked, '
         + 'and Minutia finally looks like the holidays.</p>'
         + '<p style="color:#ffe0a8">Happy Holidays from the Sugar Fiends.</p>'
+        + (wasFinished
+            ? '<p><b>∞ Endless Mode</b> is waiting — round after round until the sugar runs out.</p>'
+            : '<p style="color:#ffe0a8"><b>∞ Endless Mode unlocked!</b> Round after round of growing goals — how far can the fiends get?</p>')
         + starsHTML(stars) + scoreLine
         + '<a class="afterglow" href="https://leonlink.net/lobby/"><b>Afterglow</b>'
         + '<span>Keep the glow going in LeonLink\'s neon casino lobby — free Glow, no real money.</span></a>';
       showModal([
-        { label: 'Play Again', primary: true, fn: function(){ startLevel(0); } },
+        { label: '∞ Endless Mode', primary: true, fn: startEndless },
+        { label: 'Play Again', fn: function(){ startLevel(0); } },
         { label: 'Levels', fn: goTitle }
       ]);
     } else {
@@ -1693,8 +1735,38 @@
     Sound.lose();
 
     modalIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#8fa8c8"><path d="M12 2.7l9.3 16.1H2.7zM11 9h2v5h-2zm0 6.4h2v2.1h-2z"/></svg>';
-    mTitle.textContent = 'Out of Moves';
     const remaining = goals.reduce(function(a, g){ return a + Math.max(0, g.left); }, 0);
+    if(mode === 'endless'){
+      save.endless.best = Math.max(save.endless.best, score);
+      save.endless.bestRound = Math.max(save.endless.bestRound, endlessRound);
+      persist();
+      refreshTitle();
+      const roundsCleared = endlessRound - 1;
+      mTitle.textContent = 'The Sugar Ran Out';
+      const near = remaining <= 6
+        ? '<p style="color:#ffe0a8">So close — only <b>' + remaining + '</b> treat' + (remaining === 1 ? '' : 's')
+          + ' short of Round ' + (endlessRound + 1) + '. The fiends believe in you.</p>'
+        : '<p>Round <b>' + endlessRound + '</b> stopped the fiends — <b>' + remaining + '</b> treats short. '
+          + 'The slugs kept their frost this time.</p>';
+      mBody.innerHTML = near
+        + '<p class="score-line">Score <b>' + score + '</b>'
+        + (score > endlessPrevBest && endlessPrevBest > 0 ? ' · new endless best!'
+           : save.endless.best > score ? ' · endless best <b>' + save.endless.best + '</b>' : '')
+        + ' · reached <b>Round ' + endlessRound + '</b>'
+        + (endlessRound > endlessPrevRound && endlessPrevRound > 0 ? ' · furthest yet!' : '')
+        + (roundsCleared > 0 ? ' · ' + roundsCleared + ' round' + (roundsCleared === 1 ? '' : 's') + ' cleared' : '')
+        + '</p>'
+        + '<p>Links of 6+ forge Sugar Bombs, 7+ are free, 9+ makes a Wild Star — and the Winter Blast clears a whole 3&times;3 patch.</p>'
+        + '<a class="afterglow" href="https://leonlink.net/lobby/"><b>Afterglow</b>'
+        + '<span>Keep the glow going in LeonLink\'s neon casino lobby — free Glow, no real money.</span></a>';
+      showModal([
+        { label: 'Run It Back', primary: true, fn: startEndless },
+        { label: 'Share the sugar', fn: function(){ shareGame('Endless Mode — reached Round ' + endlessRound + ' with a score of ' + score + '!'); } },
+        { label: 'Levels', fn: goTitle }
+      ]);
+      return;
+    }
+    mTitle.textContent = 'Out of Moves';
     const nearMiss = remaining <= 6
       ? '<p style="color:#ffe0a8">So close — only <b>' + remaining + '</b> treat' + (remaining === 1 ? '' : 's') + ' short. The fiends believe in you.</p>'
       : '<p>The slugs kept their frost on Mount Boom this time — <b>' + remaining + '</b> treats short.</p>';
@@ -1728,6 +1800,7 @@
   function showScreen(which){
     screenTitle.classList.toggle('active', which === 'title');
     screenGame.classList.toggle('active', which === 'game');
+    if(which === 'game') window.scrollTo(0, 0); // entry buttons sit low on the title; start at the board
   }
 
   function goTitle(){
@@ -1763,6 +1836,22 @@
     dailyBtn.textContent = 'Daily Challenge'
       + (save.daily.streak > 0 && streakAlive ? ' · 🔥 ' + save.daily.streak + ' day streak' : '')
       + (doneToday ? ' · cleared ✓' : '');
+    const endlessBtn = document.getElementById('btnEndless');
+    if(finished){
+      endlessBtn.classList.remove('locked');
+      endlessBtn.removeAttribute('aria-disabled');
+      endlessBtn.textContent = '∞ Endless Mode'
+        + (save.endless.best > 0
+            ? ' · best ' + save.endless.best + ' · Round ' + save.endless.bestRound
+            : ' · how far can you get?');
+      endlessBtn.setAttribute('aria-label', 'Endless Mode'
+        + (save.endless.best > 0 ? ', best score ' + save.endless.best + ', best round ' + save.endless.bestRound : ''));
+    } else {
+      endlessBtn.classList.add('locked');
+      endlessBtn.setAttribute('aria-disabled', 'true');
+      endlessBtn.textContent = '🔒 Endless Mode — clear Level 12 to unlock';
+      endlessBtn.setAttribute('aria-label', 'Endless Mode, locked — clear Level 12 to unlock');
+    }
     const themeWrap = document.getElementById('themeWrap');
     if(totalStars >= 18){
       themeWrap.style.display = '';
@@ -1799,6 +1888,8 @@
     levelMoves = def.moves;
     levelFrozen = def.frozen || 0;
     levelGolden = def.golden || 0;
+    levelBombs = 0;
+    levelWilds = 0;
     goals = Object.keys(def.goals).map(function(k){
       return { type: parseInt(k, 10), left: def.goals[k] };
     });
@@ -1842,6 +1933,8 @@
     levelMoves = 18;
     levelFrozen = 6;
     levelGolden = 2;
+    levelBombs = 0;
+    levelWilds = 0;
     charge = 0;
     score = 0;
     streak = 0;
@@ -1861,6 +1954,87 @@
     showBanner();
     scheduleHint();
     Sound.start();
+  }
+
+  /* ============================================================= endless */
+  function endlessUnlocked(){
+    return (save.stars[LEVELS.length - 1] || 0) > 0;
+  }
+  // Escalation: goals grow every round, goal types widen, moves shrink,
+  // frozen creeps up; a seeded Sugar Bomb joins at Round 2, a Wild Star at
+  // Round 4, golden +1s thin out late. Bombs/wilds also forge from 6+/9+
+  // links as usual, so every twist is in play.
+  function endlessDef(r){
+    const typeCount = r <= 2 ? 3 : r <= 5 ? 4 : r <= 8 ? 5 : 6;
+    const total = 40 + (r - 1) * 8;
+    const types = [0, 1, 2, 3, 4, 5];
+    for(let i = types.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = types[i]; types[i] = types[j]; types[j] = tmp;
+    }
+    const base = Math.floor(total / typeCount);
+    const rem = total - base * typeCount;
+    return {
+      moves: Math.max(12, 17 - Math.floor((r - 1) / 3)),
+      goals: types.slice(0, typeCount).map(function(t, i){
+        return { type: t, left: base + (i < rem ? 1 : 0) };
+      }),
+      frozen: Math.min(12, 3 + r),
+      golden: r >= 10 ? 1 : (r % 3 === 0 ? 3 : 2),
+      bombs: r >= 6 ? 2 : r >= 2 ? 1 : 0,
+      wilds: r >= 4 ? 1 : 0
+    };
+  }
+  function setupEndlessRound(r){
+    endlessRound = r;
+    const def = endlessDef(r);
+    moves = def.moves;
+    levelMoves = def.moves;
+    levelFrozen = def.frozen;
+    levelGolden = def.golden;
+    levelBombs = def.bombs;
+    levelWilds = def.wilds;
+    goals = def.goals;
+    session++;
+    clearHint();
+    armed = false;
+    busy = false;
+    path = []; marked = []; pathType = null;
+    dailyRng = null;
+    // bests track live, so bailing to Levels mid-run keeps the record
+    save.endless.best = Math.max(save.endless.best, score);
+    save.endless.bestRound = Math.max(save.endless.bestRound, r);
+    persist();
+    hideModal();
+    showScreen('game');
+    layout();
+    buildBoard();
+    updateHUD();
+    statusEl.textContent = 'Endless Round ' + r + ' — clear every goal before the moves run out';
+    playing = true;
+    showBanner();
+    scheduleHint();
+  }
+  function startEndless(){
+    mode = 'endless';
+    score = 0;
+    charge = 0;
+    streak = 0;
+    endlessPrevBest = save.endless.best;
+    endlessPrevRound = save.endless.bestRound;
+    endlessNote = '';
+    setupEndlessRound(1);
+    Sound.start();
+  }
+  function nextEndlessRound(){
+    const bonus = moves * 25;
+    score += bonus;
+    endlessNote = 'Round ' + endlessRound + ' cleared!'
+      + (bonus > 0 ? ' +' + bonus + ' bonus' : '');
+    buzz([60, 60, 120]);
+    Sound.win();
+    setupEndlessRound(endlessRound + 1);
+    refreshTitle();
   }
 
   function shareGame(extra){
@@ -1884,7 +2058,16 @@
 
   /* ============================================================= banner */
   function showBanner(){
-    if(mode === 'daily'){
+    if(mode === 'endless'){
+      document.getElementById('bannerLvLabel').textContent = '';
+      bannerLvEl.textContent = '∞ Round ' + endlessRound;
+      document.getElementById('bannerName').textContent =
+        (endlessNote ? endlessNote + ' · ' : '')
+        + '❄ ' + levelFrozen + ' frozen · golden +1s'
+        + (levelBombs ? ' · ✹ bomb' + (levelBombs > 1 ? 's' : '') : '')
+        + (levelWilds ? ' · Wild Star' : '');
+      endlessNote = '';
+    } else if(mode === 'daily'){
       document.getElementById('bannerLvLabel').textContent = '';
       bannerLvEl.textContent = 'Daily Challenge';
       document.getElementById('bannerName').textContent = todayKey() + ' · ❄ frozen treats · golden +1s';
@@ -1963,6 +2146,19 @@
   document.getElementById('btnDaily').addEventListener('click', function(){
     Sound.ui();
     startDaily();
+  });
+  document.getElementById('btnEndless').addEventListener('click', function(){
+    if(!endlessUnlocked()){
+      Sound.nope();
+      this.classList.remove('shake');
+      void this.offsetWidth;
+      this.classList.add('shake');
+      document.getElementById('titleStats').textContent =
+        'Endless Mode is frozen shut — clear Level 12 (New Year, New Fiend) to unlock it.';
+      return;
+    }
+    Sound.ui();
+    startEndless();
   });
   document.getElementById('btnTheme').addEventListener('click', function(){
     Sound.ui();

@@ -1,2 +1,35 @@
-# meth-fiends-holiday-2026
-Meth-Fiends: Seasonal Holidays 2026 — a single-file holiday match-3 browser game.
+# Sugar Fiends — Seasonal Holidays 2026
+
+A single-file holiday link-3 browser game from LeonLink (Kentucky).
+
+The slugs froze every light on **Mount Boom** and made off with the holiday
+treats. Link the sweets, charge your fiends, and bring the season back before
+the New Year. Yes, they are vibrating. It is the sugar. Probably.
+
+**Play:** https://sugar-fiends-holiday-2026.vercel.app
+(old address https://meth-fiends-holiday-2026.vercel.app still works)
+
+## How to play
+
+1. Drag across **3 or more** touching treats of the same kind to link them —
+   corners count.
+2. Each link spends one move — links of **7 or more** cost nothing.
+3. Clear every goal treat before your moves run out. Stuck? Wait a few
+   seconds and the fiends will point at a link.
+4. Fill the frost meter, then hit **Winter Blast** and tap a tile to shatter
+   a 3×3 patch.
+
+12 levels, stars, best scores, sugar-rush streaks, sound you can mute, and
+progress saved in your browser. Phone-first, no install, no real money.
+
+Still glowing afterward? Step into
+[Afterglow](https://leonlink.net/lobby/), LeonLink's neon casino lobby —
+free Glow, no real money, all shine.
+
+## Tech
+
+One `index.html` — no build step, no dependencies. Inline SVG treats and
+fiends, WebAudio sound effects, localStorage saves. Deployed on Vercel from
+this repo's `main` branch.
+
+A fan-made holiday puzzler. Not affiliated with Seriously.

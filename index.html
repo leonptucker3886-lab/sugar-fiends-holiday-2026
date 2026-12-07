@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060b17">
-<title>Meth-Fiends — Seasonal Holidays 2026</title>
+<title>Sugar Fiends — Seasonal Holidays 2026</title>
+<meta name="description" content="Sugar Fiends: a free holiday link-3 puzzler. The slugs froze every light on Mount Boom — link the sweets, charge your fiends, and bring the season back before the New Year.">
+<meta property="og:title" content="Sugar Fiends — Seasonal Holidays 2026">
+<meta property="og:description" content="Link the sweets, charge your fiends, unfreeze Mount Boom. A free 12-level holiday puzzler from LeonLink.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='58' r='34' fill='%23ffb020'/%3E%3Cpath d='M50 30 L26 30 L50 4 L74 30 Z' fill='%23ff3b5c'/%3E%3Ccircle cx='50' cy='5' r='6' fill='%23fff'/%3E%3Ccircle cx='39' cy='56' r='5' fill='%230a1730'/%3E%3Ccircle cx='61' cy='56' r='5' fill='%230a1730'/%3E%3Cpath d='M41 70q9 8 18 0' fill='none' stroke='%230a1730' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root{
     --text:#eef5ff;
@@ -321,6 +327,7 @@
   .banner.show{opacity:1;pointer-events:auto;cursor:pointer}
   .banner .b-lv{font-size:26px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
   .banner .b-lv b{color:var(--accent)}
+  .banner .b-name{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#ffe0a8;font-weight:800;margin-top:-6px}
   .banner .b-goals{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .banner .b-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
   .banner .b-icon svg{width:76%;height:76%}
@@ -360,12 +367,55 @@
   .modal .actions{display:grid;gap:9px;margin-top:18px}
   .modal .actions .btn{font-size:14px;padding:13px 16px}
 
+  /* ---------- score popups / hint / afterglow ---------- */
+  .score-pop{
+    position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);
+    font-weight:900;font-size:17px;color:#ffe08a;letter-spacing:.02em;
+    text-shadow:0 2px 0 rgba(4,10,24,.85),0 0 16px rgba(255,194,71,.8);
+    animation:scorePop .95s ease-out both;white-space:nowrap;
+  }
+  @keyframes scorePop{
+    0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}
+    18%{opacity:1;transform:translate(-50%,-55%) scale(1.12)}
+    100%{opacity:0;transform:translate(-50%,-150%) scale(1)}
+  }
+  .tile.hint .gem{animation:hintPulse .8s ease-in-out 3}
+  @keyframes hintPulse{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.14);filter:brightness(1.35);
+      box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 22px rgba(92,209,255,.9) !important}
+  }
+  .afterglow{
+    display:block;margin-top:16px;padding:14px 16px;border-radius:var(--r-lg);
+    text-decoration:none;color:#f2e9ff;position:relative;overflow:hidden;
+    background:linear-gradient(120deg,rgba(255,47,150,.16),rgba(120,60,255,.14) 48%,rgba(0,209,255,.16));
+    border:1px solid rgba(255,95,191,.45);
+    box-shadow:0 0 22px rgba(255,47,150,.22),0 0 34px rgba(0,209,255,.14),inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .afterglow b{
+    display:block;font-size:15px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;
+    background:linear-gradient(90deg,#ff5fbf,#c39bff 55%,#5cd1ff);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    filter:drop-shadow(0 0 10px rgba(255,95,191,.55));
+  }
+  .afterglow span{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:#cdbcf2}
+  .afterglow:active{transform:translateY(1px)}
+  .title-stats{
+    text-align:center;margin-top:12px;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:#ffe0a8;font-weight:800;min-height:14px;
+  }
+  .share-wrap{margin-top:12px}
+  .modal .afterglow{margin-top:14px;text-align:left}
+  .score-line{font-size:13px;color:#ffe0a8 !important}
+  .score-line b{color:#fff}
+
   @media (max-width:360px){
     .levels{grid-template-columns:repeat(3,1fr)}
     .fiend{width:70px}.fiend.mid{width:86px}
   }
   @media (prefers-reduced-motion: reduce){
-    #snow i,.fiend,.screen.active,.blast.ready{animation:none !important}
+    #snow i,.fiend,.screen.active,.blast.ready,.score-pop,.tile.hint .gem{animation:none !important}
     .tile{transition-duration:.01s}
   }
 </style>
@@ -388,7 +438,7 @@
   <!-- ======================= TITLE ======================= -->
   <section class="screen active" id="screen-title">
     <div class="crest"><span class="rule"></span>Seasonal Holidays 2026<span class="rule r"></span></div>
-    <h1 class="title">METH<span>-</span>FIENDS</h1>
+    <h1 class="title">SUGAR<span>-</span>FIENDS</h1>
     <p class="subtitle">A Minutia Holiday Tale</p>
 
     <div class="fiends" id="fiendRow"></div>
@@ -396,19 +446,29 @@
     <p class="lore">
       The slugs froze every light on <b>Mount Boom</b> and made off with the holiday treats.
       Link the sweets, charge your fiends, and bring the season back before the New Year.
+      Yes, they are vibrating. It is the sugar. Probably.
     </p>
 
     <div class="play-wrap">
       <button class="btn primary" id="btnStart">Start the Quest</button>
     </div>
+    <div class="title-stats" id="titleStats"></div>
 
     <div class="levels" id="levelGrid" aria-label="Choose a level"></div>
 
+    <a class="afterglow" href="https://leonlink.net/lobby/">
+      <b>Afterglow</b>
+      <span>Still glowing? Step into LeonLink's neon casino lobby — free Glow, no real money, all shine.</span>
+    </a>
+    <div class="share-wrap">
+      <button class="btn ghost" id="btnShare">Share the sugar</button>
+    </div>
+
     <div class="rules">
       <h3>How to play</h3>
-      <div class="row"><span class="num">1</span><p>Drag across <b>3 or more</b> touching treats of the same kind to link them.</p></div>
-      <div class="row"><span class="num">2</span><p>Each link spends one move — links of <b>6 or more</b> cost nothing.</p></div>
-      <div class="row"><span class="num">3</span><p>Clear every goal treat before your moves run out.</p></div>
+      <div class="row"><span class="num">1</span><p>Drag across <b>3 or more</b> touching treats of the same kind to link them — corners count.</p></div>
+      <div class="row"><span class="num">2</span><p>Each link spends one move — links of <b>7 or more</b> cost nothing. Big links, big sugar rush.</p></div>
+      <div class="row"><span class="num">3</span><p>Clear every goal treat before your moves run out. Stuck? Wait a few seconds and the fiends will point.</p></div>
       <div class="row"><span class="num">4</span><p>Fill the frost meter, then hit <b>Winter Blast</b> and tap a tile to shatter a 3&times;3 patch.</p></div>
     </div>
 
@@ -425,7 +485,7 @@
         <path d="M300 18 L312 27 L306 28 L316 36 L288 36 L294 28 L286 27 Z" fill="#e2f3ff" opacity=".5"/>
       </svg>
     </div>
-    <div class="footer-note">A fan-made holiday puzzler<br>Not affiliated with Seriously</div>
+    <div class="footer-note">A fan-made holiday puzzler from LeonLink, Kentucky<br>Not affiliated with Seriously</div>
   </section>
 
   <!-- ======================= GAME ======================= -->
@@ -435,7 +495,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Levels
       </button>
-      <div class="logo-mini">METH<em>-</em>FIENDS</div>
+      <div class="logo-mini">SUGAR<em>-</em>FIENDS</div>
     </div>
 
     <div class="hud">
@@ -447,6 +507,10 @@
       <div class="goals-row">
         <span class="kicker">Goals</span>
         <div class="goals" id="goals"></div>
+      </div>
+      <div class="goals-row">
+        <span class="kicker">Score</span>
+        <div class="goals"><div class="goal"><b id="scoreNum">0</b></div></div>
       </div>
 
       <div class="frost">
@@ -460,6 +524,7 @@
       <div class="board" id="board"><svg class="pathLayer" id="pathLayer" aria-hidden="true"></svg></div>
       <div class="banner" id="banner">
         <div class="b-lv">Level <b id="bannerLv">1</b></div>
+        <div class="b-name" id="bannerName"></div>
         <div class="b-goals" id="bannerGoals"></div>
         <div class="b-hint">Tap to begin</div>
       </div>
@@ -494,28 +559,39 @@
     { base:'#ff5fbf', dark:'#8c1a63', light:'#ffb3e2' }   // gift
   ];
   const LEVELS = [
-    { moves:22, goals:{ 0:14, 2:14 } },
-    { moves:22, goals:{ 1:16, 3:14, 5:10 } },
-    { moves:22, goals:{ 4:18, 2:18 } },
-    { moves:22, goals:{ 0:15, 1:15, 3:14 } },
-    { moves:24, goals:{ 5:18, 4:16, 2:16 } },
-    { moves:24, goals:{ 0:9, 1:9, 2:9, 3:9, 4:9, 5:9 } }
+    { name:'First Frost',        moves:16, goals:{ 0:14, 2:14 } },
+    { name:'Pine Trouble',       moves:14, goals:{ 1:16, 3:14, 5:10 } },
+    { name:'Bell Weather',       moves:14, goals:{ 4:18, 2:18 } },
+    { name:'Slug Season',        moves:15, goals:{ 0:16, 1:16, 3:14 } },
+    { name:'Gift Wrapped',       moves:15, goals:{ 5:18, 4:16, 2:16 } },
+    { name:'The Whole Tray',     moves:14, goals:{ 0:11, 1:11, 2:11, 3:11, 4:11, 5:11 } },
+    { name:'Deep Freeze',        moves:15, goals:{ 2:22, 5:18 } },
+    { name:'Candy Coated',       moves:15, goals:{ 0:20, 4:18, 1:14 } },
+    { name:'Ornament Smasher',   moves:16, goals:{ 3:24, 2:20 } },
+    { name:'Mount Boom Blues',   moves:16, goals:{ 5:22, 0:20, 4:16 } },
+    { name:'The Sugar Summit',   moves:17, goals:{ 1:26, 3:22, 2:18 } },
+    { name:'New Year, New Fiend',moves:16, goals:{ 0:15, 1:15, 2:15, 3:15, 4:15, 5:15 } }
   ];
-  const SAVE_KEY = 'methfiends.holiday2026.v2';
+  const FREE_LINK = 7;      // links this long cost no move
+  const CHARGE_PER = 5;     // frost charge per linked tile
+  const SAVE_KEY = 'sugarfiends.holiday2026.v3';
+  const OLD_SAVE_KEY = 'methfiends.holiday2026.v2'; // pre-rename saves migrate over
 
   /* ============================================================== save */
-  let save = { unlocked:0, stars:[], muted:false };
+  let save = { unlocked:0, stars:[], best:[], muted:false };
   function loadSave(){
     try{
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY);
       if(raw){
         const p = JSON.parse(raw);
         save.unlocked = Math.max(0, Math.min(LEVELS.length - 1, parseInt(p.unlocked,10) || 0));
         save.stars = Array.isArray(p.stars) ? p.stars.slice(0, LEVELS.length) : [];
+        save.best = Array.isArray(p.best) ? p.best.slice(0, LEVELS.length) : [];
         save.muted = !!p.muted;
       }
     }catch(e){}
     while(save.stars.length < LEVELS.length) save.stars.push(0);
+    while(save.best.length < LEVELS.length) save.best.push(0);
   }
   function persist(){
     try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
@@ -600,7 +676,7 @@
         [0, 4, 7, 12].forEach(function(semi, k){
           tone(523.25 * Math.pow(2, semi / 12), 0.3, { type:'triangle', gain:0.1, delay:k * 0.055 });
         });
-        if(n >= 6) tone(1567.98, 0.55, { type:'sine', gain:0.08, delay:0.2 });
+        if(n >= 7) tone(1567.98, 0.55, { type:'sine', gain:0.08, delay:0.2 });
       },
       pop: function(){ noise(0.15, { from:2600, to:600, gain:0.09 }); tone(220, 0.13, { type:'sine', to:110, gain:0.08 }); },
       nope: function(){ tone(170, 0.13, { type:'sine', to:115, gain:0.06 }); },
@@ -688,6 +764,7 @@
   const movesWrap = document.getElementById('movesWrap');
   const chargeFill = document.getElementById('chargeFill');
   const blastBtn = document.getElementById('blastBtn');
+  const scoreEl = document.getElementById('scoreNum');
   const modalEl = document.getElementById('modal');
   const modalIcon = document.getElementById('modalIcon');
   const mTitle = document.getElementById('modalTitle');
@@ -706,6 +783,7 @@
   let playing = false, busy = false, armed = false;
   let path = [], marked = [];
   let level = 0, moves = 0, levelMoves = 0, goals = [], charge = 0;
+  let score = 0, streak = 0, session = 0, hintTimer = null;
   let bannerTimer = null;
 
   const delay = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
@@ -850,6 +928,14 @@
       if(cell) detonate(cell);
       return;
     }
+    if(moves <= 0){
+      statusEl.textContent = charge >= 100
+        ? 'No moves left — the Winter Blast is your last shot!'
+        : 'No moves left!';
+      Sound.nope();
+      return;
+    }
+    clearHint();
     const cell = cellAt(e.clientX, e.clientY);
     if(!cell) return;
     const t = grid[cell.r] && grid[cell.r][cell.c];
@@ -859,30 +945,47 @@
     Sound.tick(0);
   });
 
-  boardEl.addEventListener('pointermove', function(e){
-    if(!playing || busy || !path.length) return;
-    e.preventDefault();
-    const cell = cellAt(e.clientX, e.clientY);
-    if(!cell) return;
+  function stepTo(cell){
+    // one cell-step of a drag; corners count as touching
     const last = path[path.length - 1];
-    if(cell.r === last.r && cell.c === last.c) return;
+    if(cell.r === last.r && cell.c === last.c) return false;
+    if(Math.abs(cell.r - last.r) > 1 || Math.abs(cell.c - last.c) > 1) return false;
     const first = grid[path[0].r][path[0].c];
-    if(!first) return;
+    if(!first) return false;
     const t = grid[cell.r][cell.c];
-    if(!t || t.type !== first.type) return;
-
+    if(!t || t.type !== first.type) return false;
     let found = -1;
     for(let i = 0; i < path.length; i++){
       if(path[i].r === cell.r && path[i].c === cell.c){ found = i; break; }
     }
     if(found >= 0){
-      if(found === path.length - 2){ path.pop(); markPath(); }
-      return;
+      if(found === path.length - 2){ path.pop(); markPath(); return true; }
+      return false;
     }
-    if(Math.abs(cell.r - last.r) + Math.abs(cell.c - last.c) !== 1) return;
     path.push({ r: cell.r, c: cell.c });
     markPath();
     Sound.tick(Math.min(7, path.length - 1));
+    if(path.length >= FREE_LINK) statusEl.textContent = path.length + ' linked — this one is FREE!';
+    else if(path.length >= 3) statusEl.textContent = path.length + ' linked — keep dragging for a free one at ' + FREE_LINK;
+    return true;
+  }
+
+  boardEl.addEventListener('pointermove', function(e){
+    if(!playing || busy || !path.length) return;
+    e.preventDefault();
+    const cell = cellAt(e.clientX, e.clientY);
+    if(!cell) return;
+    // walk cell-by-cell toward the finger so fast drags do not skip treats
+    let guard = 0;
+    while(guard++ < 16){
+      const last = path[path.length - 1];
+      if(last.r === cell.r && last.c === cell.c) break;
+      const next = {
+        r: last.r + Math.sign(cell.r - last.r),
+        c: last.c + Math.sign(cell.c - last.c)
+      };
+      if(!stepTo(next)) break;
+    }
   });
 
   function endPointer(){
@@ -904,7 +1007,7 @@
       for(let g = 0; g < goals.length; g++){
         if(goals[g].type === t.type && goals[g].left > 0) goals[g].left--;
       }
-      if(withCharge) charge = Math.min(100, charge + 7);
+      if(withCharge) charge = Math.min(100, charge + CHARGE_PER);
       t.el.classList.add('pop');
       (function(el){
         setTimeout(function(){ if(el.parentNode) el.remove(); }, 320);
@@ -912,15 +1015,39 @@
     }
   }
 
+  const BIG_LINK_LINES = [
+    'The fiends are doing backflips. Sugar is a powerful thing.',
+    'Somewhere, a slug just felt that one.',
+    'Mount Boom flickered. The lights remember.',
+    'That is not a link, that is a parade.',
+    'Dentists hate this one trick.'
+  ];
+  let bigLineIdx = 0;
+
+  function scorePop(cells, pts, label){
+    if(!cells.length) return;
+    let r = 0, c = 0;
+    cells.forEach(function(p){ r += p.r; c += p.c; });
+    r /= cells.length; c /= cells.length;
+    const el = document.createElement('div');
+    el.className = 'score-pop';
+    el.textContent = '+' + pts + (label ? ' ' + label : '');
+    el.style.left = ((c + 0.5) * size) + 'px';
+    el.style.top = ((r + 0.5) * size) + 'px';
+    boardEl.appendChild(el);
+    setTimeout(function(){ if(el.parentNode) el.remove(); }, 980);
+  }
+
   async function resolveLink(){
     const p = path.slice();
     clearPath();
     path = [];
     if(p.length < 3) return;
+    const mySession = session;
 
     busy = true;
     const len = p.length;
-    const freeLink = len >= 6;
+    const freeLink = len >= FREE_LINK;
     if(!freeLink){
       moves = Math.max(0, moves - 1);
       bumpMoves();
@@ -931,22 +1058,41 @@
       const t = grid[p[i].r][p[i].c];
       if(t){ grid[p[i].r][p[i].c] = null; tiles.push(t); }
     }
+    const goalTiles = tiles.filter(function(t){
+      return goals.some(function(g){ return g.type === t.type; });
+    }).length;
     payTiles(tiles, true);
     Sound.pop();
     Sound.link(len);
 
-    statusEl.textContent = freeLink
-      ? 'Perfect link — ' + len + ' treats, move refunded!'
-      : len + ' treats linked!';
+    streak = goalTiles > 0 ? streak + 1 : 0;
+    const pts = len * 10 + Math.max(0, len - 3) * 15 + goalTiles * 5
+      + (streak >= 3 ? streak * 10 : 0);
+    score += pts;
+    scorePop(p, pts, streak >= 3 ? 'x' + streak + ' rush' : '');
+
+    if(freeLink){
+      statusEl.textContent = 'Perfect link — ' + len + ' treats, move refunded! '
+        + BIG_LINK_LINES[bigLineIdx++ % BIG_LINK_LINES.length];
+    } else if(streak >= 5){
+      statusEl.textContent = 'Sugar rush x' + streak + ' — the fiends cannot be stopped!';
+    } else if(streak === 3){
+      statusEl.textContent = 'Sugar rush x3 — bonus points on every goal link!';
+    } else {
+      statusEl.textContent = len + ' treats linked!';
+    }
     updateHUD();
 
     await delay(170);
+    if(mySession !== session) return;
     await dropAndRefill();
+    if(mySession !== session) return;
     updateHUD();
 
     busy = false;
-    if(!checkEnd() && charge >= 100){
-      statusEl.textContent = 'Frost meter full — unleash the Winter Blast!';
+    if(!checkEnd()){
+      if(charge >= 100) statusEl.textContent = 'Frost meter full — unleash the Winter Blast!';
+      afterMove();
     }
   }
 
@@ -982,6 +1128,7 @@
 
   async function detonate(cell){
     if(busy) return;
+    const mySession = session;
     busy = true;
     armed = false;
     boardEl.classList.remove('arming');
@@ -996,6 +1143,8 @@
     }
     charge = 0;
     payTiles(tiles, false);
+    score += tiles.length * 5;
+    scorePop(tiles.map(function(t){ return { r: t.r, c: t.c }; }), tiles.length * 5, 'blast');
     Sound.blast();
 
     boardEl.classList.add('shake');
@@ -1004,12 +1153,15 @@
     updateHUD();
 
     await delay(220);
+    if(mySession !== session) return;
     await dropAndRefill();
+    if(mySession !== session) return;
     updateHUD();
 
     busy = false;
-    if(!checkEnd() && charge < 100){
-      statusEl.textContent = 'Link 3 or more matching treats';
+    if(!checkEnd()){
+      if(charge < 100) statusEl.textContent = 'Link 3 or more matching treats';
+      afterMove();
     }
   }
 
@@ -1021,6 +1173,92 @@
     Sound.arm();
   }
   blastBtn.addEventListener('click', armBlast);
+
+  /* ==================================================== hint / shuffle */
+  function findPath(type){
+    // longest same-type path (corners count), capped for speed
+    let best = [];
+    const seen = {};
+    function dfs(r, c, path){
+      if(path.length > best.length) best = path.slice();
+      if(path.length >= 10) return;
+      for(let dr = -1; dr <= 1; dr++) for(let dc = -1; dc <= 1; dc++){
+        if(!dr && !dc) continue;
+        const nr = r + dr, nc = c + dc, k = nr * COLS + nc;
+        if(!inBounds(nr, nc) || seen[k]) continue;
+        const t = grid[nr][nc];
+        if(!t || t.type !== type) continue;
+        seen[k] = true; path.push({ r: nr, c: nc });
+        dfs(nr, nc, path);
+        path.pop(); seen[k] = false;
+      }
+    }
+    for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){
+      const t = grid[r][c];
+      if(t && t.type === type){
+        for(const k in seen) seen[k] = false;
+        seen[r * COLS + c] = true;
+        dfs(r, c, [{ r: r, c: c }]);
+      }
+    }
+    return best;
+  }
+
+  function bestHint(){
+    let best = null, bestVal = -1;
+    for(let t = 0; t < TYPES.length; t++){
+      const p = findPath(t);
+      if(p.length < 3) continue;
+      const wanted = goals.some(function(g){ return g.type === t && g.left > 0; });
+      const val = p.length + (wanted ? 100 : 0);
+      if(val > bestVal){ bestVal = val; best = p; }
+    }
+    return best;
+  }
+
+  function clearHint(){
+    const els = boardEl.querySelectorAll('.tile.hint');
+    for(let i = 0; i < els.length; i++) els[i].classList.remove('hint');
+    clearTimeout(hintTimer);
+  }
+
+  function scheduleHint(){
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){
+      if(!playing || busy || path.length) return;
+      const p = bestHint();
+      if(!p) return;
+      p.forEach(function(cell){
+        const t = grid[cell.r][cell.c];
+        if(t) t.el.classList.add('hint');
+      });
+      statusEl.textContent = 'Psst — the fiends are pointing at the glowing ones.';
+      setTimeout(clearHint, 2600);
+    }, 7000);
+  }
+
+  function afterMove(){
+    if(!playing) return;
+    if(!bestHint()){
+      // no legal link anywhere: shake the board instead of soft-locking
+      const types = [];
+      for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++) types.push(grid[r][c].type);
+      for(let i = types.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = types[i]; types[i] = types[j]; types[j] = tmp;
+      }
+      let k = 0;
+      for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){
+        const t = grid[r][c];
+        t.type = types[k++];
+        t.el.dataset.type = String(t.type);
+        t.el.innerHTML = '<div class="gem">' + glyphHTML(t.type) + '</div>';
+      }
+      statusEl.textContent = 'No links left — the fiends shook the whole board!';
+      Sound.arm();
+    }
+    scheduleHint();
+  }
 
   /* ================================================================ HUD */
   function updateHUD(){
@@ -1036,6 +1274,7 @@
         + glyphHTML(g.type) + '</span><b>' + Math.max(0, g.left) + '</b></div>';
     }).join('');
 
+    scoreEl.textContent = String(score);
     chargeFill.style.width = charge + '%';
     const ready = charge >= 100;
     blastBtn.disabled = !ready;
@@ -1074,6 +1313,7 @@
     const stars = ratio >= 0.4 ? 3 : ratio >= 0.15 ? 2 : 1;
 
     save.stars[level] = Math.max(save.stars[level] || 0, stars);
+    save.best[level] = Math.max(save.best[level] || 0, score);
     if(!isLast) save.unlocked = Math.max(save.unlocked, level + 1);
     else save.unlocked = Math.max(save.unlocked, LEVELS.length - 1);
     persist();
@@ -1083,18 +1323,22 @@
     modalIcon.innerHTML = STAR_SVG.replace('<svg', '<svg class="lit" style="fill:#ffc247"');
     mTitle.textContent = isLast ? 'Season Complete!' : 'Level ' + (level + 1) + ' Cleared!';
 
+    const scoreLine = '<p class="score-line">Score <b>' + score + '</b>'
+      + (save.best[level] > score ? ' · best <b>' + save.best[level] + '</b>' : ' · new best!') + '</p>';
     if(isLast){
       mBody.innerHTML = '<p>Mount Boom is glowing again. Every slug has fled, every treat is linked, '
         + 'and Minutia finally looks like the holidays.</p>'
-        + '<p style="color:#ffe0a8">Happy Holidays from Meth-Fiends 2026.</p>'
-        + starsHTML(3);
+        + '<p style="color:#ffe0a8">Happy Holidays from the Sugar Fiends.</p>'
+        + starsHTML(stars) + scoreLine
+        + '<a class="afterglow" href="https://leonlink.net/lobby/"><b>Afterglow</b>'
+        + '<span>Keep the glow going in LeonLink\'s neon casino lobby — free Glow, no real money.</span></a>';
       showModal([
         { label: 'Play Again', primary: true, fn: function(){ startLevel(0); } },
         { label: 'Levels', fn: goTitle }
       ]);
     } else {
       mBody.innerHTML = '<p>Cleared with <b>' + moves + '</b> move' + (moves === 1 ? '' : 's') + ' to spare.</p>'
-        + starsHTML(stars);
+        + starsHTML(stars) + scoreLine;
       showModal([
         { label: 'Next Level', primary: true, fn: function(){ startLevel(level + 1); } },
         { label: 'Levels', fn: goTitle }
@@ -1113,7 +1357,7 @@
     modalIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#8fa8c8"><path d="M12 2.7l9.3 16.1H2.7zM11 9h2v5h-2zm0 6.4h2v2.1h-2z"/></svg>';
     mTitle.textContent = 'Out of Moves';
     mBody.innerHTML = '<p>The slugs kept their frost on Mount Boom this time.</p>'
-      + '<p>Links of 6 or more are free, and the Winter Blast clears a whole 3&times;3 patch.</p>';
+      + '<p>Links of 7 or more are free (corners count!), and the Winter Blast clears a whole 3&times;3 patch.</p>';
     showModal([
       { label: 'Try Again', primary: true, fn: function(){ startLevel(level); } },
       { label: 'Levels', fn: goTitle }
@@ -1145,6 +1389,8 @@
   }
 
   function goTitle(){
+    session++;
+    clearHint();
     playing = false;
     busy = false;
     armed = false;
@@ -1159,7 +1405,15 @@
 
   function refreshTitle(){
     const btn = document.getElementById('btnStart');
-    btn.textContent = save.unlocked > 0 ? 'Continue — Level ' + (save.unlocked + 1) : 'Start the Quest';
+    const finished = (save.stars[LEVELS.length - 1] || 0) > 0;
+    btn.textContent = finished ? 'Play Again — from Level 1'
+      : save.unlocked > 0 ? 'Continue — Level ' + (save.unlocked + 1) : 'Start the Quest';
+    btn.dataset.level = finished ? '0' : String(save.unlocked);
+    const totalStars = save.stars.reduce(function(a, b){ return a + (b || 0); }, 0);
+    const totalBest = save.best.reduce(function(a, b){ return a + (b || 0); }, 0);
+    document.getElementById('titleStats').textContent = totalStars > 0
+      ? '★ ' + totalStars + ' / ' + (LEVELS.length * 3) + ' stars · best scores ' + totalBest
+      : '';
 
     let html = '';
     for(let i = 0; i < LEVELS.length; i++){
@@ -1186,6 +1440,10 @@
       return { type: parseInt(k, 10), left: def.goals[k] };
     });
     charge = 0;
+    score = 0;
+    streak = 0;
+    session++;
+    clearHint();
     armed = false;
     busy = false;
     path = []; marked = [];
@@ -1199,12 +1457,14 @@
     statusEl.textContent = 'Link 3 or more matching treats';
     playing = true;
     showBanner();
+    scheduleHint();
     Sound.start();
   }
 
   /* ============================================================= banner */
   function showBanner(){
     bannerLvEl.textContent = String(level + 1);
+    document.getElementById('bannerName').textContent = LEVELS[level].name;
     bannerGoalsEl.innerHTML = goals.map(function(g){
       const t = TYPES[g.type];
       return '<span class="b-icon" style="background:linear-gradient(160deg,' + t.light + ',' + t.base + ' 55%,' + t.dark + ');box-shadow:0 0 12px ' + t.base + '99">'
@@ -1263,7 +1523,22 @@
   /* ================================================================ init */
   document.getElementById('btnStart').addEventListener('click', function(){
     Sound.ui();
-    startLevel(save.unlocked);
+    startLevel(parseInt(this.dataset.level || save.unlocked, 10) || 0);
+  });
+  document.getElementById('btnShare').addEventListener('click', function(){
+    Sound.ui();
+    const data = {
+      title: 'Sugar Fiends — Seasonal Holidays 2026',
+      text: 'The slugs froze Mount Boom. Link the sweets, charge your fiends, bring the season back:',
+      url: location.href.split('#')[0]
+    };
+    if(navigator.share){
+      navigator.share(data).catch(function(){});
+    } else if(navigator.clipboard){
+      navigator.clipboard.writeText(data.text + ' ' + data.url).then(function(){
+        document.getElementById('btnShare').textContent = 'Link copied — spread the sugar!';
+      }).catch(function(){});
+    }
   });
   document.getElementById('btnTitle').addEventListener('click', function(){
     Sound.ui();

@@ -9,7 +9,13 @@
 <meta property="og:title" content="Sugar Fiends — Seasonal Holidays 2026">
 <meta property="og:description" content="Link the sweets, charge your fiends, unfreeze Mount Boom. A free 12-level holiday puzzler from LeonLink.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://sugar-fiends-holiday-2026.vercel.app/">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/sugar-fiends.svg">
+<link rel="canonical" href="https://sugar-fiends-holiday-2026.vercel.app/">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Sugar Fiends — Seasonal Holidays 2026">
+<meta name="twitter:description" content="Link the sweets, charge your fiends, unfreeze Mount Boom. A free 12-level holiday puzzler from LeonLink.">
+<meta name="twitter:image" content="https://www.leonlink.net/img/cards/sugar-fiends.svg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='58' r='34' fill='%23ffb020'/%3E%3Cpath d='M50 30 L26 30 L50 4 L74 30 Z' fill='%23ff3b5c'/%3E%3Ccircle cx='50' cy='5' r='6' fill='%23fff'/%3E%3Ccircle cx='39' cy='56' r='5' fill='%230a1730'/%3E%3Ccircle cx='61' cy='56' r='5' fill='%230a1730'/%3E%3Cpath d='M41 70q9 8 18 0' fill='none' stroke='%230a1730' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -113,6 +119,12 @@
     margin:14px 6px 0;
   }
   .lore b{color:#fff;font-weight:700}
+  .howto{
+    font-size:13px;line-height:1.55;color:#eaf4ff;text-align:center;font-weight:700;
+    margin:12px 10px 0;padding:10px 14px;border-radius:var(--r-md);
+    background:rgba(92,209,255,.09);border:1px solid rgba(92,209,255,.28);
+  }
+  .howto b{color:#8fd8ff}
 
   .btn{
     display:block;width:100%;border:0;cursor:pointer;font-family:inherit;
@@ -331,6 +343,9 @@
   .banner .b-goals{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .banner .b-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
   .banner .b-icon svg{width:76%;height:76%}
+  .banner .b-goal{display:flex;align-items:center;gap:5px;font-weight:900;font-size:15px;color:#fff}
+  .lvl.shake{animation:lvlShake .35s ease}
+  @keyframes lvlShake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
   .banner .b-hint{font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
 
   .status{
@@ -494,6 +509,8 @@
       Yes, they are vibrating. It is the sugar. Probably.
     </p>
 
+    <p class="howto">Drag to link <b>3 or more</b> matching treats — corners count. Clear every goal before your moves run out. Links of <b>7+</b> are free.</p>
+
     <div class="play-wrap">
       <button class="btn primary" id="btnStart">Start the Quest</button>
     </div>
@@ -553,7 +570,7 @@
 
     <div class="hud">
       <div class="hud-top">
-        <div class="badge">Level <b id="lvNum">1</b><span id="lvTotal">/ 6</span></div>
+        <div class="badge"><span id="lvLabel">Level</span> <b id="lvNum">1</b><span id="lvTotal">/ 12</span></div>
         <div class="moves" id="movesWrap"><span>Moves</span><b id="movesNum">22</b></div>
       </div>
 
@@ -576,7 +593,7 @@
     <div class="boardwrap">
       <div class="board" id="board"><svg class="pathLayer" id="pathLayer" aria-hidden="true"></svg></div>
       <div class="banner" id="banner">
-        <div class="b-lv">Level <b id="bannerLv">1</b></div>
+        <div class="b-lv"><span id="bannerLvLabel">Level</span> <b id="bannerLv">1</b></div>
         <div class="b-name" id="bannerName"></div>
         <div class="b-goals" id="bannerGoals"></div>
         <div class="b-hint">Tap to begin</div>
@@ -618,7 +635,7 @@
     { name:'Slug Season',        moves:15, goals:{ 0:16, 1:16, 3:14 }, frozen:6 },
     { name:'Gift Wrapped',       moves:15, goals:{ 5:18, 4:16, 2:16 }, golden:2 },
     { name:'The Whole Tray',     moves:17, goals:{ 0:11, 1:11, 2:11, 3:11, 4:11, 5:11 }, golden:2 },
-    { name:'Deep Freeze',        moves:15, goals:{ 2:22, 5:18 }, frozen:8 },
+    { name:'Deep Freeze',        moves:17, goals:{ 2:22, 5:18 }, frozen:8 },
     { name:'Candy Coated',       moves:17, goals:{ 0:20, 4:18, 1:14 }, golden:2 },
     { name:'Ornament Smasher',   moves:16, goals:{ 3:24, 2:20 }, golden:3 },
     { name:'Mount Boom Blues',   moves:16, goals:{ 5:22, 0:20, 4:16 }, frozen:8, golden:2 },
@@ -825,6 +842,7 @@
   const goalsEl = document.getElementById('goals');
   const lvEl = document.getElementById('lvNum');
   const lvTotalEl = document.getElementById('lvTotal');
+  const lvLabelEl = document.getElementById('lvLabel');
   const movesEl = document.getElementById('movesNum');
   const movesWrap = document.getElementById('movesWrap');
   const chargeFill = document.getElementById('chargeFill');
@@ -1057,6 +1075,7 @@
     if(t.frozen){
       statusEl.textContent = 'Frozen solid — clear a treat next to it to thaw it out.';
       Sound.nope();
+      scheduleHint();
       return;
     }
     path = [{ r: cell.r, c: cell.c }];
@@ -1121,9 +1140,14 @@
     if(!playing || busy) return;
     if(path.length >= 3) resolveLink();
     else {
-      if(path.length > 1) Sound.nope();
+      if(path.length > 1){
+        Sound.nope();
+        statusEl.textContent = 'That was only ' + path.length + ' — link 3 or more matching treats.';
+      }
       clearPath();
       path = [];
+      pathType = null;
+      scheduleHint();
     }
   }
   window.addEventListener('pointerup', endPointer);
@@ -1329,6 +1353,8 @@
       statusEl.textContent = 'Golden treat — +' + paid.golden + ' move' + (paid.golden === 1 ? '' : 's') + ' back!';
     } else if(paid.thawed){
       statusEl.textContent = len + ' linked — and ' + paid.thawed + ' frozen treat' + (paid.thawed === 1 ? '' : 's') + ' thawed!';
+    } else if(goalTiles === 0){
+      statusEl.textContent = len + ' linked — but none were goal treats. The goals are up top!';
     } else {
       statusEl.textContent = len + ' treats linked!';
     }
@@ -1495,8 +1521,15 @@
         const t = grid[cell.r][cell.c];
         if(t) t.el.classList.add('hint');
       });
-      statusEl.textContent = 'Psst — the fiends are pointing at the glowing ones.';
-      setTimeout(clearHint, 2600);
+      statusEl.textContent = 'Psst — drag across the glowing treats to link them.';
+      hintTimer = setTimeout(function(){
+        const els = boardEl.querySelectorAll('.tile.hint');
+        for(let i = 0; i < els.length; i++) els[i].classList.remove('hint');
+        if(playing && !busy && !path.length){
+          statusEl.textContent = 'Link 3 or more matching treats';
+          scheduleHint(); // keep pointing while the player is still deciding
+        }
+      }, 2600);
     }, 7000);
   }
 
@@ -1532,9 +1565,11 @@
   /* ================================================================ HUD */
   function updateHUD(){
     if(mode === 'daily'){
-      lvEl.textContent = 'Daily';
+      lvLabelEl.textContent = 'Daily';
+      lvEl.textContent = 'Challenge';
       lvTotalEl.textContent = '';
     } else {
+      lvLabelEl.textContent = 'Level';
       lvEl.textContent = String(level + 1);
       lvTotalEl.textContent = '/ ' + LEVELS.length;
     }
@@ -1605,7 +1640,7 @@
         + '<a class="afterglow" href="https://leonlink.net/lobby/"><b>Afterglow</b>'
         + '<span>Keep the glow going in LeonLink\'s neon casino lobby — free Glow, no real money.</span></a>';
       showModal([
-        { label: 'Share the sugar', primary: true, fn: shareGame },
+        { label: 'Share the sugar', primary: true, fn: function(){ shareGame('Daily Challenge cleared — score ' + score + ', streak ' + save.daily.streak + ' day' + (save.daily.streak === 1 ? '' : 's') + '!'); } },
         { label: 'Levels', fn: goTitle }
       ]);
       return;
@@ -1724,8 +1759,9 @@
       : '';
     const dailyBtn = document.getElementById('btnDaily');
     const doneToday = save.daily.last === todayKey();
+    const streakAlive = doneToday || save.daily.last === todayKey(new Date(Date.now() - 86400000));
     dailyBtn.textContent = 'Daily Challenge'
-      + (save.daily.streak > 0 ? ' · 🔥 ' + save.daily.streak + ' day streak' : '')
+      + (save.daily.streak > 0 && streakAlive ? ' · 🔥 ' + save.daily.streak + ' day streak' : '')
       + (doneToday ? ' · cleared ✓' : '');
     const themeWrap = document.getElementById('themeWrap');
     if(totalStars >= 18){
@@ -1742,7 +1778,8 @@
       const locked = i > save.unlocked;
       const stars = save.stars[i] || 0;
       html += '<button class="lvl' + (locked ? ' locked' : '') + (i === save.unlocked ? ' current' : '') + '"'
-        + ' data-level="' + i + '"' + (locked ? ' aria-disabled="true"' : '') + '>'
+        + ' data-level="' + i + '" aria-label="Level ' + (i + 1) + (locked ? ', locked' : stars ? ', ' + stars + ' of 3 stars' : '') + '"'
+        + (locked ? ' aria-disabled="true"' : '') + '>'
         + (locked
             ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.4A1.6 1.6 0 0 1 20 11.6v8.8A1.6 1.6 0 0 1 18.4 22H5.6A1.6 1.6 0 0 1 4 20.4v-8.8A1.6 1.6 0 0 1 5.6 10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>'
             : '<b>' + (i + 1) + '</b>')
@@ -1826,11 +1863,12 @@
     Sound.start();
   }
 
-  function shareGame(){
+  function shareGame(extra){
     const data = {
       title: 'Sugar Fiends — Seasonal Holidays 2026',
-      text: 'The slugs froze Mount Boom. Link the sweets, charge your fiends, bring the season back:',
-      url: location.href.split('#')[0]
+      text: (extra ? extra + ' ' : '')
+        + 'The slugs froze Mount Boom. Link the sweets, charge your fiends, bring the season back:',
+      url: 'https://sugar-fiends-holiday-2026.vercel.app/'
     };
     if(navigator.share){
       navigator.share(data).catch(function(){});
@@ -1847,9 +1885,11 @@
   /* ============================================================= banner */
   function showBanner(){
     if(mode === 'daily'){
-      bannerLvEl.textContent = 'Daily';
-      document.getElementById('bannerName').textContent = 'Challenge · ' + todayKey();
+      document.getElementById('bannerLvLabel').textContent = '';
+      bannerLvEl.textContent = 'Daily Challenge';
+      document.getElementById('bannerName').textContent = todayKey() + ' · ❄ frozen treats · golden +1s';
     } else {
+      document.getElementById('bannerLvLabel').textContent = 'Level';
       bannerLvEl.textContent = String(level + 1);
       document.getElementById('bannerName').textContent = LEVELS[level].name
         + (levelFrozen ? ' · ❄ frozen treats' : '')
@@ -1857,8 +1897,8 @@
     }
     bannerGoalsEl.innerHTML = goals.map(function(g){
       const t = TYPES[g.type];
-      return '<span class="b-icon" style="background:linear-gradient(160deg,' + t.light + ',' + t.base + ' 55%,' + t.dark + ');box-shadow:0 0 12px ' + t.base + '99">'
-        + glyphHTML(g.type) + '</span>';
+      return '<span class="b-goal"><span class="b-icon" style="background:linear-gradient(160deg,' + t.light + ',' + t.base + ' 55%,' + t.dark + ');box-shadow:0 0 12px ' + t.base + '99">'
+        + glyphHTML(g.type) + '</span>&times;' + g.left + '</span>';
     }).join('');
     bannerEl.classList.add('show');
     clearTimeout(bannerTimer);
@@ -1942,7 +1982,16 @@
     const btn = e.target.closest('.lvl');
     if(!btn) return;
     const i = parseInt(btn.getAttribute('data-level'), 10);
-    if(isNaN(i) || i > save.unlocked) return;
+    if(isNaN(i)) return;
+    if(i > save.unlocked){
+      Sound.nope();
+      btn.classList.remove('shake');
+      void btn.offsetWidth;
+      btn.classList.add('shake');
+      document.getElementById('titleStats').textContent =
+        'Level ' + (i + 1) + ' is frozen shut — clear Level ' + (save.unlocked + 1) + ' to unlock it.';
+      return;
+    }
     Sound.ui();
     startLevel(i);
   });

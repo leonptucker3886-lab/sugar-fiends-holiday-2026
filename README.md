@@ -18,9 +18,16 @@ the New Year. Yes, they are vibrating. It is the sugar. Probably.
    seconds and the fiends will point at a link.
 4. Fill the frost meter, then hit **Winter Blast** and tap a tile to shatter
    a 3×3 patch.
+5. Link **6+** to forge a **Sugar Bomb** that blows up its neighbours —
+   link **9+** for a rainbow **Wild Star** that joins any link. Golden
+   **+1** treats refund a move.
+6. **Frozen treats** can't link. Clear a treat next to one to thaw it.
+   Chain goal links back-to-back to build a **Sugar Rush** score multiplier.
 
-12 levels, stars, best scores, sugar-rush streaks, sound you can mute, and
-progress saved in your browser. Phone-first, no install, no real money.
+12 levels with frozen/golden twists, a seeded **Daily Challenge** with
+streaks, stars that unlock board themes, best scores, particles, haptics,
+sound you can mute, and progress saved in your browser. Phone-first, no
+install, no real money.
 
 Still glowing afterward? Step into
 [Afterglow](https://leonlink.net/lobby/), LeonLink's neon casino lobby —

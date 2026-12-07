@@ -414,6 +414,51 @@
     .levels{grid-template-columns:repeat(3,1fr)}
     .fiend{width:70px}.fiend.mid{width:86px}
   }
+  /* ---------- specials / frozen / particles / themes ---------- */
+  .gem{position:relative}
+  .tile[data-special] .gem::after{
+    position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:50%;
+    display:grid;place-items:center;font-size:11px;font-weight:900;color:#2a1700;
+    background:radial-gradient(circle at 35% 30%,#fff3c4,#ffc247 60%,#b96c00);
+    box-shadow:0 0 10px rgba(255,194,71,.9),0 2px 5px rgba(0,0,0,.45);z-index:2;
+  }
+  .tile[data-special="bomb"] .gem::after{content:"✹"}
+  .tile[data-special="golden"] .gem::after{content:"+1";font-size:9px}
+  .tile[data-type="wild"] .gem{
+    background:conic-gradient(from 20deg,#ff3b5c,#ffb020,#2bd49a,#3fd0ff,#a06bff,#ff5fbf,#ff3b5c);
+    box-shadow:inset 0 -6px 12px rgba(0,0,0,.35),inset 0 5px 9px rgba(255,255,255,.4),0 0 16px rgba(255,255,255,.55),0 4px 12px rgba(0,0,0,.36);
+    animation:wildSpin 3.2s linear infinite;
+  }
+  @keyframes wildSpin{0%{filter:hue-rotate(0deg) brightness(1.08)}100%{filter:hue-rotate(360deg) brightness(1.08)}}
+  .tile.frozen .gem{filter:saturate(.35) brightness(1.25)}
+  .tile.frozen .gem::before{
+    content:"❄";position:absolute;inset:0;display:grid;place-items:center;z-index:3;
+    font-size:20px;color:#eaf7ff;text-shadow:0 0 9px rgba(92,209,255,.95);
+    background:linear-gradient(150deg,rgba(210,240,255,.55),rgba(120,190,255,.28) 55%,rgba(210,240,255,.5));
+    border-radius:30%;box-shadow:inset 0 0 0 2px rgba(230,248,255,.75),inset 0 0 14px rgba(92,209,255,.65);
+  }
+  .tile.thaw .gem{animation:thawPop .45s ease}
+  @keyframes thawPop{0%{transform:scale(.82)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .particle{
+    position:absolute;z-index:6;pointer-events:none;border-radius:50%;
+    animation:particleFly .65s ease-out both;
+  }
+  @keyframes particleFly{
+    0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.25)}
+  }
+  .score-pop.big{font-size:23px;color:#fff;text-shadow:0 2px 0 rgba(4,10,24,.85),0 0 22px rgba(255,95,191,.95)}
+  .daily-wrap{margin-top:10px}
+  .btn.daily{
+    background:linear-gradient(180deg,#7a4dff,#4a1fb8);color:#fff;
+    box-shadow:0 6px 0 #2a0e6e,0 14px 26px rgba(90,50,255,.35),inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .btn.daily:active{box-shadow:0 3px 0 #2a0e6e,0 8px 16px rgba(90,50,255,.3)}
+  body.theme-aurora .board{box-shadow:inset 0 0 0 2px rgba(43,212,154,.55),inset 0 0 46px rgba(43,212,154,.3)}
+  body.theme-aurora{background:radial-gradient(900px 520px at 10% -8%,rgba(43,212,154,.22),transparent 62%),radial-gradient(860px 500px at 92% -6%,rgba(255,95,191,.18),transparent 62%),linear-gradient(180deg,#04140f,#07231c 55%,#0a1a30)}
+  body.theme-golden .board{box-shadow:inset 0 0 0 2px rgba(255,194,71,.65),inset 0 0 46px rgba(255,194,71,.3)}
+  body.theme-golden{background:radial-gradient(900px 520px at 50% -8%,rgba(255,194,71,.24),transparent 62%),linear-gradient(180deg,#170f04,#241703 55%,#0a1a30)}
+
   @media (prefers-reduced-motion: reduce){
     #snow i,.fiend,.screen.active,.blast.ready,.score-pop,.tile.hint .gem{animation:none !important}
     .tile{transition-duration:.01s}
@@ -452,7 +497,13 @@
     <div class="play-wrap">
       <button class="btn primary" id="btnStart">Start the Quest</button>
     </div>
+    <div class="daily-wrap">
+      <button class="btn daily" id="btnDaily">Daily Challenge</button>
+    </div>
     <div class="title-stats" id="titleStats"></div>
+    <div class="share-wrap" id="themeWrap" style="display:none">
+      <button class="btn ghost" id="btnTheme">Board theme: Classic</button>
+    </div>
 
     <div class="levels" id="levelGrid" aria-label="Choose a level"></div>
 
@@ -470,6 +521,8 @@
       <div class="row"><span class="num">2</span><p>Each link spends one move — links of <b>7 or more</b> cost nothing. Big links, big sugar rush.</p></div>
       <div class="row"><span class="num">3</span><p>Clear every goal treat before your moves run out. Stuck? Wait a few seconds and the fiends will point.</p></div>
       <div class="row"><span class="num">4</span><p>Fill the frost meter, then hit <b>Winter Blast</b> and tap a tile to shatter a 3&times;3 patch.</p></div>
+      <div class="row"><span class="num">5</span><p>Link <b>6+</b> to forge a <b>Sugar Bomb</b> (✹) that blows up its neighbours — link <b>9+</b> for a rainbow <b>Wild Star</b> that joins any link. Golden <b>+1</b> treats refund a move.</p></div>
+      <div class="row"><span class="num">6</span><p><b>Frozen treats</b> (❄) cannot link. Clear a treat next to one to thaw it — or blast it. Chain goal links back-to-back to build a <b>Sugar Rush</b> multiplier.</p></div>
     </div>
 
     <div class="skyline" aria-hidden="true">
@@ -562,15 +615,15 @@
     { name:'First Frost',        moves:16, goals:{ 0:14, 2:14 } },
     { name:'Pine Trouble',       moves:14, goals:{ 1:16, 3:14, 5:10 } },
     { name:'Bell Weather',       moves:14, goals:{ 4:18, 2:18 } },
-    { name:'Slug Season',        moves:15, goals:{ 0:16, 1:16, 3:14 } },
-    { name:'Gift Wrapped',       moves:15, goals:{ 5:18, 4:16, 2:16 } },
-    { name:'The Whole Tray',     moves:14, goals:{ 0:11, 1:11, 2:11, 3:11, 4:11, 5:11 } },
-    { name:'Deep Freeze',        moves:15, goals:{ 2:22, 5:18 } },
-    { name:'Candy Coated',       moves:15, goals:{ 0:20, 4:18, 1:14 } },
-    { name:'Ornament Smasher',   moves:16, goals:{ 3:24, 2:20 } },
-    { name:'Mount Boom Blues',   moves:16, goals:{ 5:22, 0:20, 4:16 } },
+    { name:'Slug Season',        moves:15, goals:{ 0:16, 1:16, 3:14 }, frozen:6 },
+    { name:'Gift Wrapped',       moves:15, goals:{ 5:18, 4:16, 2:16 }, golden:2 },
+    { name:'The Whole Tray',     moves:17, goals:{ 0:11, 1:11, 2:11, 3:11, 4:11, 5:11 }, golden:2 },
+    { name:'Deep Freeze',        moves:15, goals:{ 2:22, 5:18 }, frozen:8 },
+    { name:'Candy Coated',       moves:17, goals:{ 0:20, 4:18, 1:14 }, golden:2 },
+    { name:'Ornament Smasher',   moves:16, goals:{ 3:24, 2:20 }, golden:3 },
+    { name:'Mount Boom Blues',   moves:16, goals:{ 5:22, 0:20, 4:16 }, frozen:8, golden:2 },
     { name:'The Sugar Summit',   moves:17, goals:{ 1:26, 3:22, 2:18 } },
-    { name:'New Year, New Fiend',moves:16, goals:{ 0:15, 1:15, 2:15, 3:15, 4:15, 5:15 } }
+    { name:'New Year, New Fiend',moves:19, goals:{ 0:15, 1:15, 2:15, 3:15, 4:15, 5:15 }, frozen:10, golden:2 }
   ];
   const FREE_LINK = 7;      // links this long cost no move
   const CHARGE_PER = 5;     // frost charge per linked tile
@@ -578,7 +631,7 @@
   const OLD_SAVE_KEY = 'methfiends.holiday2026.v2'; // pre-rename saves migrate over
 
   /* ============================================================== save */
-  let save = { unlocked:0, stars:[], best:[], muted:false };
+  let save = { unlocked:0, stars:[], best:[], muted:false, theme:'', daily:{ date:'', best:0, streak:0, last:'' } };
   function loadSave(){
     try{
       const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(OLD_SAVE_KEY);
@@ -588,6 +641,15 @@
         save.stars = Array.isArray(p.stars) ? p.stars.slice(0, LEVELS.length) : [];
         save.best = Array.isArray(p.best) ? p.best.slice(0, LEVELS.length) : [];
         save.muted = !!p.muted;
+        save.theme = (p.theme === 'aurora' || p.theme === 'golden') ? p.theme : '';
+        if(p.daily && typeof p.daily === 'object'){
+          save.daily = {
+            date: String(p.daily.date || ''),
+            best: parseInt(p.daily.best, 10) || 0,
+            streak: parseInt(p.daily.streak, 10) || 0,
+            last: String(p.daily.last || '')
+          };
+        }
       }
     }catch(e){}
     while(save.stars.length < LEVELS.length) save.stars.push(0);
@@ -703,6 +765,9 @@
 
   /* =============================================================== glyphs */
   function glyphHTML(i){
+    if(i < 0){
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.1l-5.9 3.1 1.2-6.5L2.5 9.1l6.6-.9z" fill="#fff" stroke="rgba(4,10,24,.35)" stroke-width="1"/></svg>';
+    }
     const t = TYPES[i];
     switch(i){
       case 0:
@@ -784,10 +849,34 @@
   let path = [], marked = [];
   let level = 0, moves = 0, levelMoves = 0, goals = [], charge = 0;
   let score = 0, streak = 0, session = 0, hintTimer = null;
+  let mode = 'level';            // 'level' | 'daily'
+  let pathType = null;           // type of current drag (wilds adopt it)
+  let dailyRng = null;           // seeded RNG during daily board build
+  let levelFrozen = 0, levelGolden = 0;
   let bannerTimer = null;
 
   const delay = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
-  const randType = function(){ return Math.floor(Math.random() * TYPES.length); };
+  const randType = function(){
+    const r = dailyRng ? dailyRng() : Math.random();
+    return Math.floor(r * TYPES.length);
+  };
+  function mulberry32(seed){
+    let a = seed >>> 0;
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function todayKey(d){
+    d = d || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function buzz(pattern){
+    if(save.muted) return;
+    try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+  }
   const inBounds = function(r, c){ return r >= 0 && r < ROWS && c >= 0 && c < COLS; };
 
   /* ============================================================ audio UI */
@@ -817,16 +906,24 @@
     el.style.transform = 'translate3d(' + (c * size) + 'px,' + (r * size) + 'px,0)';
   }
 
+  function paintTile(t){
+    t.el.dataset.type = t.type < 0 ? 'wild' : String(t.type);
+    if(t.special) t.el.dataset.special = t.special;
+    else delete t.el.dataset.special;
+    t.el.classList.toggle('frozen', !!t.frozen);
+    t.el.innerHTML = '<div class="gem">' + glyphHTML(t.type) + '</div>';
+  }
+
   function makeTile(type, r, c, visualRow){
     const el = document.createElement('div');
     el.className = 'tile';
-    el.dataset.type = String(type);
     el.style.width = size + 'px';
     el.style.height = size + 'px';
-    el.innerHTML = '<div class="gem">' + glyphHTML(type) + '</div>';
     setPos(el, visualRow == null ? r : visualRow, c);
     boardEl.appendChild(el);
-    return { id: ++uid, type: type, r: r, c: c, el: el };
+    const t = { id: ++uid, type: type, r: r, c: c, el: el, special: null, frozen: false };
+    paintTile(t);
+    return t;
   }
 
   function layout(){
@@ -867,6 +964,23 @@
       }
       grid.push(row);
     }
+
+    // level twists: frozen blockers + golden +1 treats on distinct cells
+    const twistCells = created.slice();
+    for(let i = twistCells.length - 1; i > 0; i--){
+      const j = Math.floor((dailyRng ? dailyRng() : Math.random()) * (i + 1));
+      const tmp = twistCells[i]; twistCells[i] = twistCells[j]; twistCells[j] = tmp;
+    }
+    let twistIdx = 0;
+    for(let i = 0; i < levelFrozen && twistIdx < twistCells.length; i++, twistIdx++){
+      twistCells[twistIdx].frozen = true;
+      paintTile(twistCells[twistIdx]);
+    }
+    for(let i = 0; i < levelGolden && twistIdx < twistCells.length; i++, twistIdx++){
+      twistCells[twistIdx].special = 'golden';
+      paintTile(twistCells[twistIdx]);
+    }
+    dailyRng = null; // only the opening board is seeded; refills stay lively
 
     requestAnimationFrame(function(){
       requestAnimationFrame(function(){
@@ -940,7 +1054,13 @@
     if(!cell) return;
     const t = grid[cell.r] && grid[cell.r][cell.c];
     if(!t) return;
+    if(t.frozen){
+      statusEl.textContent = 'Frozen solid — clear a treat next to it to thaw it out.';
+      Sound.nope();
+      return;
+    }
     path = [{ r: cell.r, c: cell.c }];
+    pathType = t.type >= 0 ? t.type : null;
     markPath();
     Sound.tick(0);
   });
@@ -950,18 +1070,27 @@
     const last = path[path.length - 1];
     if(cell.r === last.r && cell.c === last.c) return false;
     if(Math.abs(cell.r - last.r) > 1 || Math.abs(cell.c - last.c) > 1) return false;
-    const first = grid[path[0].r][path[0].c];
-    if(!first) return false;
     const t = grid[cell.r][cell.c];
-    if(!t || t.type !== first.type) return false;
+    if(!t || t.frozen) return false;
+    if(t.type >= 0 && pathType !== null && t.type !== pathType) return false;
     let found = -1;
     for(let i = 0; i < path.length; i++){
       if(path[i].r === cell.r && path[i].c === cell.c){ found = i; break; }
     }
     if(found >= 0){
-      if(found === path.length - 2){ path.pop(); markPath(); return true; }
+      if(found === path.length - 2){
+        path.pop();
+        pathType = null;
+        for(let i = 0; i < path.length; i++){
+          const pt = grid[path[i].r][path[i].c];
+          if(pt && pt.type >= 0){ pathType = pt.type; break; }
+        }
+        markPath();
+        return true;
+      }
       return false;
     }
+    if(t.type >= 0 && pathType === null) pathType = t.type;
     path.push({ r: cell.r, c: cell.c });
     markPath();
     Sound.tick(Math.min(7, path.length - 1));
@@ -998,21 +1127,130 @@
     }
   }
   window.addEventListener('pointerup', endPointer);
-  window.addEventListener('pointercancel', function(){ clearPath(); path = []; });
+  window.addEventListener('pointercancel', function(){ clearPath(); path = []; pathType = null; });
 
   /* ============================================================ resolve */
-  function payTiles(tiles, withCharge){
+  // Expand a clear set through Sugar Bombs (chain reactions included).
+  // Removes every cleared tile from the grid and returns the full set.
+  function expandClear(initial){
+    const cleared = [];
+    const inSet = {};
+    const queue = initial.slice();
+    while(queue.length){
+      const t = queue.shift();
+      if(!t || inSet[t.id]) continue;
+      inSet[t.id] = true;
+      cleared.push(t);
+      if(grid[t.r] && grid[t.r][t.c] === t) grid[t.r][t.c] = null;
+      if(t.special === 'bomb'){
+        for(let dr = -1; dr <= 1; dr++) for(let dc = -1; dc <= 1; dc++){
+          if(!dr && !dc) continue;
+          const nr = t.r + dr, nc = t.c + dc;
+          if(!inBounds(nr, nc)) continue;
+          const n = grid[nr][nc];
+          if(n && !inSet[n.id]) queue.push(n);
+        }
+      }
+    }
+    return cleared;
+  }
+
+  function burstParticles(tiles){
+    const cap = Math.min(tiles.length, 14);
+    for(let i = 0; i < cap; i++){
+      const t = tiles[i];
+      const color = t.type >= 0 ? TYPES[t.type].base : '#ffffff';
+      for(let k = 0; k < 4; k++){
+        const p = document.createElement('span');
+        p.className = 'particle';
+        const sz = 4 + Math.random() * 5;
+        p.style.width = sz + 'px'; p.style.height = sz + 'px';
+        p.style.left = ((t.c + 0.5) * size) + 'px';
+        p.style.top = ((t.r + 0.5) * size) + 'px';
+        p.style.background = color;
+        p.style.boxShadow = '0 0 8px ' + color;
+        const ang = Math.random() * Math.PI * 2;
+        const dist = size * (0.5 + Math.random() * 0.9);
+        p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+        p.style.setProperty('--dy', (Math.sin(ang) * dist - size * 0.35).toFixed(0) + 'px');
+        boardEl.appendChild(p);
+        (function(el){ setTimeout(function(){ if(el.parentNode) el.remove(); }, 700); })(p);
+      }
+    }
+  }
+
+  // Pay goals/charge for cleared tiles, thaw frozen neighbours, collect goldens.
+  // Returns { golden: n, thawed: n }.
+  function payTiles(tiles, withCharge, linkType){
+    let golden = 0, thawed = 0;
+    const clearedIds = {};
+    tiles.forEach(function(t){ clearedIds[t.id] = true; });
     for(let i = 0; i < tiles.length; i++){
       const t = tiles[i];
-      for(let g = 0; g < goals.length; g++){
-        if(goals[g].type === t.type && goals[g].left > 0) goals[g].left--;
+      if(t.type >= 0){
+        for(let g = 0; g < goals.length; g++){
+          if(goals[g].type === t.type && goals[g].left > 0) goals[g].left--;
+        }
+      } else {
+        // Wild Star counts as the linked type, or the first unfinished goal
+        let target = null;
+        for(let g = 0; g < goals.length; g++){
+          if(linkType !== null && goals[g].type === linkType && goals[g].left > 0){ target = goals[g]; break; }
+        }
+        if(!target){
+          for(let g = 0; g < goals.length; g++){
+            if(goals[g].left > 0){ target = goals[g]; break; }
+          }
+        }
+        if(target) target.left--;
       }
+      if(t.special === 'golden') golden++;
       if(withCharge) charge = Math.min(100, charge + CHARGE_PER);
       t.el.classList.add('pop');
       (function(el){
         setTimeout(function(){ if(el.parentNode) el.remove(); }, 320);
       })(t.el);
     }
+    // thaw frozen neighbours of anything cleared
+    const thawSet = {};
+    tiles.forEach(function(t){
+      for(let dr = -1; dr <= 1; dr++) for(let dc = -1; dc <= 1; dc++){
+        if(!dr && !dc) continue;
+        const nr = t.r + dr, nc = t.c + dc;
+        if(!inBounds(nr, nc)) continue;
+        const n = grid[nr][nc];
+        if(n && n.frozen && !clearedIds[n.id] && !thawSet[n.id]){
+          thawSet[n.id] = true;
+          n.frozen = false;
+          paintTile(n);
+          n.el.classList.add('thaw');
+          (function(el){ setTimeout(function(){ el.classList.remove('thaw'); }, 500); })(n.el);
+          thawed++;
+        }
+      }
+    });
+    burstParticles(tiles);
+    return { golden: golden, thawed: thawed };
+  }
+
+  // Long links forge a special on the refilled board.
+  function spawnSpecial(kind){
+    let specials = 0;
+    const candidates = [];
+    for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){
+      const t = grid[r][c];
+      if(!t) continue;
+      if(t.special || t.type < 0) specials++;
+      else if(!t.frozen) candidates.push(t);
+    }
+    if(specials >= 4 || !candidates.length) return null;
+    const t = candidates[Math.floor(Math.random() * candidates.length)];
+    if(kind === 'wild'){ t.type = -1; t.special = null; }
+    else t.special = 'bomb';
+    paintTile(t);
+    t.el.classList.add('thaw');
+    (function(el){ setTimeout(function(){ el.classList.remove('thaw'); }, 500); })(t.el);
+    return kind;
   }
 
   const BIG_LINK_LINES = [
@@ -1024,13 +1262,13 @@
   ];
   let bigLineIdx = 0;
 
-  function scorePop(cells, pts, label){
+  function scorePop(cells, pts, label, big){
     if(!cells.length) return;
     let r = 0, c = 0;
     cells.forEach(function(p){ r += p.r; c += p.c; });
     r /= cells.length; c /= cells.length;
     const el = document.createElement('div');
-    el.className = 'score-pop';
+    el.className = 'score-pop' + (big ? ' big' : '');
     el.textContent = '+' + pts + (label ? ' ' + label : '');
     el.style.left = ((c + 0.5) * size) + 'px';
     el.style.top = ((r + 0.5) * size) + 'px';
@@ -1053,31 +1291,44 @@
       bumpMoves();
     }
 
-    const tiles = [];
+    const linkType = pathType;
+    pathType = null;
+    const initial = [];
     for(let i = 0; i < p.length; i++){
       const t = grid[p[i].r][p[i].c];
-      if(t){ grid[p[i].r][p[i].c] = null; tiles.push(t); }
+      if(t) initial.push(t);
     }
+    const tiles = expandClear(initial);
+    const bombed = tiles.length - initial.length;
     const goalTiles = tiles.filter(function(t){
-      return goals.some(function(g){ return g.type === t.type; });
+      return t.type < 0 || goals.some(function(g){ return g.type === t.type && g.left > 0; });
     }).length;
-    payTiles(tiles, true);
+    const paid = payTiles(tiles, true, linkType);
+    if(paid.golden){ moves += paid.golden; bumpMoves(); }
     Sound.pop();
     Sound.link(len);
+    if(bombed > 0){ Sound.blast(); buzz([30, 40, 60]); }
+    else if(len >= FREE_LINK) buzz(45);
 
     streak = goalTiles > 0 ? streak + 1 : 0;
-    const pts = len * 10 + Math.max(0, len - 3) * 15 + goalTiles * 5
-      + (streak >= 3 ? streak * 10 : 0);
+    const mult = streak >= 5 ? 3 : streak >= 3 ? 2 : 1;
+    const pts = (len * 10 + Math.max(0, len - 3) * 15 + goalTiles * 5 + bombed * 10) * mult;
     score += pts;
-    scorePop(p, pts, streak >= 3 ? 'x' + streak + ' rush' : '');
+    scorePop(p, pts, mult > 1 ? 'x' + mult + ' RUSH' : '', mult > 1 || len >= 9);
 
-    if(freeLink){
+    if(bombed > 0){
+      statusEl.textContent = 'Sugar Bomb chain — ' + tiles.length + ' treats gone in one link!';
+    } else if(freeLink){
       statusEl.textContent = 'Perfect link — ' + len + ' treats, move refunded! '
         + BIG_LINK_LINES[bigLineIdx++ % BIG_LINK_LINES.length];
     } else if(streak >= 5){
-      statusEl.textContent = 'Sugar rush x' + streak + ' — the fiends cannot be stopped!';
+      statusEl.textContent = 'Sugar Rush x3 points — the fiends cannot be stopped!';
     } else if(streak === 3){
-      statusEl.textContent = 'Sugar rush x3 — bonus points on every goal link!';
+      statusEl.textContent = 'Sugar Rush — double points while the chain lives!';
+    } else if(paid.golden){
+      statusEl.textContent = 'Golden treat — +' + paid.golden + ' move' + (paid.golden === 1 ? '' : 's') + ' back!';
+    } else if(paid.thawed){
+      statusEl.textContent = len + ' linked — and ' + paid.thawed + ' frozen treat' + (paid.thawed === 1 ? '' : 's') + ' thawed!';
     } else {
       statusEl.textContent = len + ' treats linked!';
     }
@@ -1087,6 +1338,12 @@
     if(mySession !== session) return;
     await dropAndRefill();
     if(mySession !== session) return;
+    if(len >= 6 && !goals.every(function(g){ return g.left <= 0; })){
+      const forged = spawnSpecial(len >= 9 ? 'wild' : 'bomb');
+      if(forged === 'wild') statusEl.textContent = 'A Wild Star appeared — it joins any link!';
+      else if(forged === 'bomb') statusEl.textContent = 'A Sugar Bomb (✹) is on the board — link it to blow up its neighbours!';
+      if(forged) Sound.arm();
+    }
     updateHUD();
 
     busy = false;
@@ -1133,19 +1390,22 @@
     armed = false;
     boardEl.classList.remove('arming');
 
-    const tiles = [];
+    const initial = [];
     for(let r = cell.r - 1; r <= cell.r + 1; r++){
       for(let c = cell.c - 1; c <= cell.c + 1; c++){
         if(!inBounds(r, c)) continue;
         const t = grid[r][c];
-        if(t){ grid[r][c] = null; tiles.push(t); }
+        if(t) initial.push(t);
       }
     }
+    const tiles = expandClear(initial);
     charge = 0;
-    payTiles(tiles, false);
+    const paid = payTiles(tiles, false, null);
+    if(paid.golden){ moves += paid.golden; bumpMoves(); }
     score += tiles.length * 5;
-    scorePop(tiles.map(function(t){ return { r: t.r, c: t.c }; }), tiles.length * 5, 'blast');
+    scorePop(tiles.map(function(t){ return { r: t.r, c: t.c }; }), tiles.length * 5, 'blast', true);
     Sound.blast();
+    buzz([40, 50, 90]);
 
     boardEl.classList.add('shake');
     setTimeout(function(){ boardEl.classList.remove('shake'); }, 440);
@@ -1176,10 +1436,13 @@
 
   /* ==================================================== hint / shuffle */
   function findPath(type){
-    // longest same-type path (corners count), capped for speed
+    // longest same-type path (corners count), node-budgeted for speed:
+    // Wild Stars join every type, so an unbounded search can explode.
     let best = [];
     const seen = {};
+    let budget = 5000;
     function dfs(r, c, path){
+      if(--budget < 0) return;
       if(path.length > best.length) best = path.slice();
       if(path.length >= 10) return;
       for(let dr = -1; dr <= 1; dr++) for(let dc = -1; dc <= 1; dc++){
@@ -1187,7 +1450,7 @@
         const nr = r + dr, nc = c + dc, k = nr * COLS + nc;
         if(!inBounds(nr, nc) || seen[k]) continue;
         const t = grid[nr][nc];
-        if(!t || t.type !== type) continue;
+        if(!t || t.frozen || (t.type !== type && t.type >= 0)) continue;
         seen[k] = true; path.push({ r: nr, c: nc });
         dfs(nr, nc, path);
         path.pop(); seen[k] = false;
@@ -1195,7 +1458,7 @@
     }
     for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){
       const t = grid[r][c];
-      if(t && t.type === type){
+      if(t && !t.frozen && t.type === type){
         for(const k in seen) seen[k] = false;
         seen[r * COLS + c] = true;
         dfs(r, c, [{ r: r, c: c }]);
@@ -1240,19 +1503,25 @@
   function afterMove(){
     if(!playing) return;
     if(!bestHint()){
-      // no legal link anywhere: shake the board instead of soft-locking
-      const types = [];
-      for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++) types.push(grid[r][c].type);
+      // no legal link anywhere: shake the board instead of soft-locking.
+      // Frozen treats, Wild Stars and specials keep their spots.
+      const movable = [];
+      for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){
+        const t = grid[r][c];
+        if(t && !t.frozen && t.type >= 0) movable.push(t);
+      }
+      const types = movable.map(function(t){ return t.type; });
       for(let i = types.length - 1; i > 0; i--){
         const j = Math.floor(Math.random() * (i + 1));
         const tmp = types[i]; types[i] = types[j]; types[j] = tmp;
       }
-      let k = 0;
-      for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){
-        const t = grid[r][c];
-        t.type = types[k++];
-        t.el.dataset.type = String(t.type);
-        t.el.innerHTML = '<div class="gem">' + glyphHTML(t.type) + '</div>';
+      movable.forEach(function(t, i){ t.type = types[i]; paintTile(t); });
+      if(!bestHint()){
+        // still stuck (heavy freeze): thaw everything rather than soft-lock
+        for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){
+          const t = grid[r][c];
+          if(t && t.frozen){ t.frozen = false; paintTile(t); }
+        }
       }
       statusEl.textContent = 'No links left — the fiends shook the whole board!';
       Sound.arm();
@@ -1262,14 +1531,19 @@
 
   /* ================================================================ HUD */
   function updateHUD(){
-    lvEl.textContent = String(level + 1);
-    lvTotalEl.textContent = '/ ' + LEVELS.length;
+    if(mode === 'daily'){
+      lvEl.textContent = 'Daily';
+      lvTotalEl.textContent = '';
+    } else {
+      lvEl.textContent = String(level + 1);
+      lvTotalEl.textContent = '/ ' + LEVELS.length;
+    }
     movesEl.textContent = String(moves);
     movesWrap.classList.toggle('low', moves <= 3);
 
     goalsEl.innerHTML = goals.map(function(g){
       const t = TYPES[g.type];
-      return '<div class="goal' + (g.left <= 0 ? ' done' : '') + '">'
+      return '<div class="goal' + (g.left <= 0 ? ' done' : '') + '" data-type="' + g.type + '">'
         + '<span class="gicon" style="background:linear-gradient(160deg,' + t.light + ',' + t.base + ' 55%,' + t.dark + ');box-shadow:0 0 9px ' + t.base + '88">'
         + glyphHTML(g.type) + '</span><b>' + Math.max(0, g.left) + '</b></div>';
     }).join('');
@@ -1307,6 +1581,35 @@
     armed = false;
     hideBanner();
     boardEl.classList.remove('arming');
+    buzz([60, 60, 120]);
+
+    if(mode === 'daily'){
+      const key = todayKey();
+      const yesterday = todayKey(new Date(Date.now() - 86400000));
+      if(save.daily.last !== key){
+        save.daily.streak = save.daily.last === yesterday ? save.daily.streak + 1 : 1;
+        save.daily.last = key;
+      }
+      save.daily.date = key;
+      const isBest = score > save.daily.best;
+      save.daily.best = Math.max(save.daily.best, score);
+      persist();
+      refreshTitle();
+      Sound.win();
+      modalIcon.innerHTML = STAR_SVG.replace('<svg', '<svg class="lit" style="fill:#ffc247"');
+      mTitle.textContent = 'Daily Cleared!';
+      mBody.innerHTML = '<p>Mount Boom glows a little brighter today.</p>'
+        + '<p class="score-line">Score <b>' + score + '</b>'
+        + (isBest ? ' · new daily best!' : ' · daily best <b>' + save.daily.best + '</b>')
+        + ' · streak <b>' + save.daily.streak + ' day' + (save.daily.streak === 1 ? '' : 's') + '</b></p>'
+        + '<a class="afterglow" href="https://leonlink.net/lobby/"><b>Afterglow</b>'
+        + '<span>Keep the glow going in LeonLink\'s neon casino lobby — free Glow, no real money.</span></a>';
+      showModal([
+        { label: 'Share the sugar', primary: true, fn: shareGame },
+        { label: 'Levels', fn: goTitle }
+      ]);
+      return;
+    }
 
     const isLast = level === LEVELS.length - 1;
     const ratio = levelMoves ? moves / levelMoves : 0;
@@ -1356,10 +1659,14 @@
 
     modalIcon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#8fa8c8"><path d="M12 2.7l9.3 16.1H2.7zM11 9h2v5h-2zm0 6.4h2v2.1h-2z"/></svg>';
     mTitle.textContent = 'Out of Moves';
-    mBody.innerHTML = '<p>The slugs kept their frost on Mount Boom this time.</p>'
-      + '<p>Links of 7 or more are free (corners count!), and the Winter Blast clears a whole 3&times;3 patch.</p>';
+    const remaining = goals.reduce(function(a, g){ return a + Math.max(0, g.left); }, 0);
+    const nearMiss = remaining <= 6
+      ? '<p style="color:#ffe0a8">So close — only <b>' + remaining + '</b> treat' + (remaining === 1 ? '' : 's') + ' short. The fiends believe in you.</p>'
+      : '<p>The slugs kept their frost on Mount Boom this time — <b>' + remaining + '</b> treats short.</p>';
+    mBody.innerHTML = nearMiss
+      + '<p>Score <b>' + score + '</b>. Links of 6+ forge Sugar Bombs, 7+ are free, 9+ makes a Wild Star — and the Winter Blast clears a whole 3&times;3 patch.</p>';
     showModal([
-      { label: 'Try Again', primary: true, fn: function(){ startLevel(level); } },
+      { label: 'Try Again', primary: true, fn: function(){ mode === 'daily' ? startDaily() : startLevel(level); } },
       { label: 'Levels', fn: goTitle }
     ]);
   }
@@ -1396,6 +1703,7 @@
     armed = false;
     clearPath();
     path = [];
+    pathType = null;
     hideBanner();
     boardEl.classList.remove('arming');
     hideModal();
@@ -1414,6 +1722,20 @@
     document.getElementById('titleStats').textContent = totalStars > 0
       ? '★ ' + totalStars + ' / ' + (LEVELS.length * 3) + ' stars · best scores ' + totalBest
       : '';
+    const dailyBtn = document.getElementById('btnDaily');
+    const doneToday = save.daily.last === todayKey();
+    dailyBtn.textContent = 'Daily Challenge'
+      + (save.daily.streak > 0 ? ' · 🔥 ' + save.daily.streak + ' day streak' : '')
+      + (doneToday ? ' · cleared ✓' : '');
+    const themeWrap = document.getElementById('themeWrap');
+    if(totalStars >= 18){
+      themeWrap.style.display = '';
+      const names = { '': 'Classic', aurora: 'Aurora (18★)', golden: 'Golden (36★)' };
+      document.getElementById('btnTheme').textContent = 'Board theme: ' + (names[save.theme] || 'Classic')
+        + (totalStars < 36 ? ' · Golden unlocks at 36★' : '');
+    } else {
+      themeWrap.style.display = 'none';
+    }
 
     let html = '';
     for(let i = 0; i < LEVELS.length; i++){
@@ -1432,10 +1754,14 @@
   }
 
   function startLevel(i){
+    mode = 'level';
+    dailyRng = null;
     level = Math.max(0, Math.min(LEVELS.length - 1, i));
     const def = LEVELS[level];
     moves = def.moves;
     levelMoves = def.moves;
+    levelFrozen = def.frozen || 0;
+    levelGolden = def.golden || 0;
     goals = Object.keys(def.goals).map(function(k){
       return { type: parseInt(k, 10), left: def.goals[k] };
     });
@@ -1461,10 +1787,74 @@
     Sound.start();
   }
 
+  function startDaily(){
+    mode = 'daily';
+    const key = todayKey();
+    let seed = 0;
+    for(let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+    const rng = mulberry32(seed);
+    const types = [0, 1, 2, 3, 4, 5];
+    for(let i = types.length - 1; i > 0; i--){
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = types[i]; types[i] = types[j]; types[j] = tmp;
+    }
+    goals = types.slice(0, 3).map(function(t){
+      return { type: t, left: 15 + Math.floor(rng() * 7) };
+    });
+    moves = 18;
+    levelMoves = 18;
+    levelFrozen = 6;
+    levelGolden = 2;
+    charge = 0;
+    score = 0;
+    streak = 0;
+    session++;
+    clearHint();
+    armed = false;
+    busy = false;
+    path = []; marked = []; pathType = null;
+    dailyRng = rng;
+    hideModal();
+    showScreen('game');
+    layout();
+    buildBoard();
+    updateHUD();
+    statusEl.textContent = 'Daily Challenge — same board for everyone today';
+    playing = true;
+    showBanner();
+    scheduleHint();
+    Sound.start();
+  }
+
+  function shareGame(){
+    const data = {
+      title: 'Sugar Fiends — Seasonal Holidays 2026',
+      text: 'The slugs froze Mount Boom. Link the sweets, charge your fiends, bring the season back:',
+      url: location.href.split('#')[0]
+    };
+    if(navigator.share){
+      navigator.share(data).catch(function(){});
+    } else if(navigator.clipboard){
+      navigator.clipboard.writeText(data.text + ' ' + data.url).catch(function(){});
+    }
+  }
+
+  function applyTheme(){
+    document.body.classList.toggle('theme-aurora', save.theme === 'aurora');
+    document.body.classList.toggle('theme-golden', save.theme === 'golden');
+  }
+
   /* ============================================================= banner */
   function showBanner(){
-    bannerLvEl.textContent = String(level + 1);
-    document.getElementById('bannerName').textContent = LEVELS[level].name;
+    if(mode === 'daily'){
+      bannerLvEl.textContent = 'Daily';
+      document.getElementById('bannerName').textContent = 'Challenge · ' + todayKey();
+    } else {
+      bannerLvEl.textContent = String(level + 1);
+      document.getElementById('bannerName').textContent = LEVELS[level].name
+        + (levelFrozen ? ' · ❄ frozen treats' : '')
+        + (levelGolden ? ' · golden +1s' : '');
+    }
     bannerGoalsEl.innerHTML = goals.map(function(g){
       const t = TYPES[g.type];
       return '<span class="b-icon" style="background:linear-gradient(160deg,' + t.light + ',' + t.base + ' 55%,' + t.dark + ');box-shadow:0 0 12px ' + t.base + '99">'
@@ -1527,18 +1917,22 @@
   });
   document.getElementById('btnShare').addEventListener('click', function(){
     Sound.ui();
-    const data = {
-      title: 'Sugar Fiends — Seasonal Holidays 2026',
-      text: 'The slugs froze Mount Boom. Link the sweets, charge your fiends, bring the season back:',
-      url: location.href.split('#')[0]
-    };
-    if(navigator.share){
-      navigator.share(data).catch(function(){});
-    } else if(navigator.clipboard){
-      navigator.clipboard.writeText(data.text + ' ' + data.url).then(function(){
-        document.getElementById('btnShare').textContent = 'Link copied — spread the sugar!';
-      }).catch(function(){});
-    }
+    shareGame();
+    if(!navigator.share) document.getElementById('btnShare').textContent = 'Link copied — spread the sugar!';
+  });
+  document.getElementById('btnDaily').addEventListener('click', function(){
+    Sound.ui();
+    startDaily();
+  });
+  document.getElementById('btnTheme').addEventListener('click', function(){
+    Sound.ui();
+    const totalStars = save.stars.reduce(function(a, b){ return a + (b || 0); }, 0);
+    const order = totalStars >= 36 ? ['', 'aurora', 'golden'] : ['', 'aurora'];
+    const next = order[(order.indexOf(save.theme) + 1) % order.length];
+    save.theme = next;
+    persist();
+    applyTheme();
+    refreshTitle();
   });
   document.getElementById('btnTitle').addEventListener('click', function(){
     Sound.ui();
@@ -1558,6 +1952,7 @@
   });
 
   loadSave();
+  applyTheme();
   Sound.setMuted(save.muted);
   syncAudioBtn();
   refreshTitle();

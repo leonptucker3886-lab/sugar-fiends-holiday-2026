@@ -1647,6 +1647,7 @@
   }
 
   function winLevel(){
+    if(window.LLGlow&&LLGlow.delta)LLGlow.delta(mode==='endless'?10:25,mode==='endless'?'sugar-fiends-endless':'sugar-fiends-level');
     if(mode === 'endless'){ nextEndlessRound(); return; }
     playing = false;
     clearPath();
@@ -2204,5 +2205,6 @@
   lvTotalEl.textContent = '/ ' + LEVELS.length;
 })();
 </script>
+<script src="https://www.leonlink.net/js/glow-account.js?v=5" defer></script>
 </body>
 </html>

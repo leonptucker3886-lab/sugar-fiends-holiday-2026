@@ -1,0 +1,15 @@
+{
+  "name": "Sugar Fiends — Seasonal Holidays 2026",
+  "short_name": "Sugar Fiends",
+  "description": "Link the sweets, charge your fiends, unfreeze Mount Boom. A free 12-level holiday puzzler with Daily and Endless modes, from LeonLink.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050912",
+  "theme_color": "#050912",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

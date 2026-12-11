@@ -46,3 +46,14 @@ fiends, WebAudio sound effects, localStorage saves. Deployed on Vercel from
 this repo's `main` branch.
 
 A fan-made holiday puzzler. Not affiliated with Seriously.
+
+## 2026-12-11 LeonLink overhaul
+
+Night-square / parchment / one-gold restyle with painted watercolor hero
+art, LEONLINK presents intro (tap to skip), compact HUD, rules that unfold,
+finger-down (pointerdown) controls, full keyboard play (arrows + Space +
+Enter), landscape/square layouts, installable PWA (`manifest.webmanifest`,
+`sw.js`, `icon.svg`) with install/update pill hidden once installed, and a
+gentle music-box loop. Glow unchanged: +25 per level, +10 per endless
+round, signed-out play mints nothing. A Playgama Bridge build is derived
+from this file separately (not in this repo).

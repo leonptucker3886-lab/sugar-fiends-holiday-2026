@@ -1,5 +1,5 @@
-/* Sugar Fiends service worker: cache-first shell, update on demand. */
-const CACHE = 'sugar-fiends-v4';
+/* Mushroom Pop service worker: cache-first shell, update on demand. */
+const CACHE = 'mushroom-pop-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
